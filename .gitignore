@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# 虚拟环境
+venv/
+.venv/
+env/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# 系统
+.DS_Store
+Thumbs.db
+
+# 临时数据输出（脚本生成，不入库）
+data/raw/
+data/cache/
+
+# Flask submodule 的本地状态
+flask-repo/.git
+
+# 大文件日志
+*.log

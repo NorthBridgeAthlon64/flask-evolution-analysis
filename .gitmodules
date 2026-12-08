@@ -1,0 +1,3 @@
+[submodule "flask-repo"]
+	path = flask-repo
+	url = https://github.com/pallets/flask.git
