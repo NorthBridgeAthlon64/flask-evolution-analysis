@@ -23,7 +23,7 @@ import src.ast_analyzer as aa
 from src.plot import charts
 
 
-DEFAULT_TAGS = "0.12,1.0,2.0.0,3.0.0,3.1.3,HEAD"
+DEFAULT_TAGS = "0.12,1.0,1.1.0,2.0.0,2.1.0,2.2.0,2.3.0,3.0.0,3.0.1,3.1.0,3.1.3,HEAD"
 
 
 def cmd_all(args: argparse.Namespace) -> None:
