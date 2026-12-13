@@ -99,11 +99,13 @@ def collect_commits(repo_path: str | Path, include_merges: bool = True) -> list[
     for block in meta_raw.split(_R):
         if not block.strip():
             continue
-        parts = block.split(_F)
+        # git 在 --pretty=format: 下会在第 2 条起的输出前补 \n，必须 strip 掉，
+        # 否则 hash 带前导换行，后续 numstat/name-status 关联时匹配不上
+        parts = block.strip().split(_F)
         if len(parts) < 5:
             continue
         parents = parts[5].strip().split() if len(parts) > 5 and parts[5].strip() else []
-        commits[parts[0]] = Commit(
+        commits[parts[0].strip()] = Commit(
             commit_hash=parts[0],
             author_name=parts[1],
             author_email=parts[2],

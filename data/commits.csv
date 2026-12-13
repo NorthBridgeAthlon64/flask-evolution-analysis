@@ -156,7 +156,7 @@ a9bb965b6dcd931cefdc7dd05fa4c672b5dff69c,Sebastien Estienne,sebastien.estienne@d
 4395e9493cc33d49b53889f9f726458f05f1a475,Sebastien Estienne,sebastien.estienne@dailymotion.com,2010-04-25 12:44:24+00:00,add tests for template_filter using a real template,False,24,0,False,2
 3ac4ec670c881668aaedb2c3937bae5e10984988,Armin Ronacher,armin.ronacher@active-4.com,2010-04-25 15:05:25+00:00,Beefed up PDF docs.  They actually look like something now.,False,130,60,False,6
 d22428bc8e8c3cf5e6006497cb8164decde31924,Armin Ronacher,armin.ronacher@active-4.com,2010-04-25 15:08:44+00:00,Updated Makefile to also upload and build pdf docs.,False,4,1,False,1
-606b006e2391d12fec5313ce606d82463d7aad07,Armin Ronacher,armin.ronacher@active-4.com,2010-04-25 15:25:16+00:00,Fixed at least one build warning by renaming files.,False,5,3,True,4
+606b006e2391d12fec5313ce606d82463d7aad07,Armin Ronacher,armin.ronacher@active-4.com,2010-04-25 15:25:16+00:00,Fixed at least one build warning by renaming files.,False,5,3,True,5
 f419937d2c5f2db16a8157a0a061b92c38876649,Armin Ronacher,armin.ronacher@active-4.com,2010-04-25 15:33:56+00:00,License after API docs,False,11,11,False,1
 4559e4f0f14272fb4fb31f3bf79bf592a9f781df,Armin Ronacher,armin.ronacher@active-4.com,2010-04-25 16:55:01+00:00,Added docs on caching and decorators.,False,164,0,False,3
 2ba88eefb54f76fc974181babac07ffc7c1f7e73,unknown,c:\users\cgrinds\appdata\roaming\the bat!,2010-04-26 01:51:02+00:00,Fixed simple typo,False,1,1,True,1
@@ -321,7 +321,7 @@ c4f64c1c475badaeef009ad46846e32a8e5c9b66,Justin Quick,justquick@gmail.com,2010-0
 7599046d042d1bb3f2db6cdcd6458338802901c4,Armin Ronacher,armin.ronacher@active-4.com,2010-07-04 09:16:24+00:00,Started working on refactoring Jinja integration,False,54,8,False,5
 8798b4b7112fb984bd244c8581ab03ef4a7ba766,Armin Ronacher,armin.ronacher@active-4.com,2010-07-04 09:25:26+00:00,Merged in changes from master by hand,False,37,12,False,3
 dd59d7241d0ebc713d51ab939f53ebd0df8b2dac,Armin Ronacher,armin.ronacher@active-4.com,2010-07-04 09:26:34+00:00,Ported a typo fix from master,False,1,1,True,1
-4f8ee8f12946b224e5003405be99aa4e454bdeee,Armin Ronacher,armin.ronacher@active-4.com,2010-07-04 09:35:20+00:00,"Added missing comments, fixed setup.py and made tests pass",False,103,12,True,10
+4f8ee8f12946b224e5003405be99aa4e454bdeee,Armin Ronacher,armin.ronacher@active-4.com,2010-07-04 09:35:20+00:00,"Added missing comments, fixed setup.py and made tests pass",False,103,12,True,11
 88d9315d1955ea4ee99f53e21593a0d1d9047ed0,Armin Ronacher,armin.ronacher@active-4.com,2010-07-04 09:37:39+00:00,We should now have the same public API as before,False,3,1,False,2
 d0c6ad7d287e543fcc941aa2b42557e06b9dc142,Armin Ronacher,armin.ronacher@active-4.com,2010-07-04 09:56:08+00:00,Added support for conditional responses to send_file,False,36,5,False,3
 532347d6adf1da64259f1af91860d5fa27bac9f1,Armin Ronacher,armin.ronacher@active-4.com,2010-07-04 10:06:29+00:00,phased out shared data middleware in flask for send_file,False,23,12,False,2
@@ -432,7 +432,7 @@ a7d83a9f8008a58813e4495dd8b00d14214a51ad,Armin Ronacher,armin.ronacher@active-4.
 fee5bdafe84bfcec492c2643544373c71f1e82a8,Armin Ronacher,armin.ronacher@active-4.com,2010-07-25 15:34:47+00:00,Code cleanup,False,1,3,False,2
 312dfb43735dfaf063f58f8115c61331990302f6,Armin Ronacher,armin.ronacher@active-4.com,2010-07-25 16:51:28+00:00,Mentioned zip_safe,False,2,0,False,1
 9de61ea980edbd8fc3e2c459d3276b8f23d1428c,Armin Ronacher,armin.ronacher@active-4.com,2010-07-25 16:51:36+00:00,Reviewed all extensions and wrote down notes.,False,270,0,False,3
-4c5c644fbf8e94096eb1a61d76855a98687cdb89,Armin Ronacher,armin.ronacher@active-4.com,2010-07-25 16:56:14+00:00,Renamed rejected to unlisted,False,0,0,False,1
+4c5c644fbf8e94096eb1a61d76855a98687cdb89,Armin Ronacher,armin.ronacher@active-4.com,2010-07-25 16:56:14+00:00,Renamed rejected to unlisted,False,0,0,False,2
 2401d86008bb68f5f0368fbfe8d5797a8ef75903,Armin Ronacher,armin.ronacher@active-4.com,2010-07-25 17:00:00+00:00,Fixed formatting,False,47,47,True,3
 c6f55b5dbd1c5f08e56aa13b61b9b9912b5b4f21,Armin Ronacher,armin.ronacher@active-4.com,2010-07-25 17:02:02+00:00,Consistency,False,8,8,False,2
 385e67422ba1d590cf65e81dc7a85c916ada62e8,Armin Ronacher,armin.ronacher@active-4.com,2010-07-25 17:44:08+00:00,Reviewed 0.9.1 :),False,1,1,False,1
@@ -793,7 +793,7 @@ d3ca55177a9f39de526143c59edc049d28f4424c,Armin Ronacher,armin.ronacher@active-4.
 ef0f626f0a916fdced42e05aa2f58dede6c660fd,Armin Ronacher,armin.ronacher@active-4.com,2011-08-25 21:09:48+00:00,Added flask.views.View.decorators to automatically decorate class based views.,False,58,0,False,3
 a43f73c75c169de86dde372d6ecc42019773271f,Daniel Neuhäuser,dasdasich@gmail.com,2011-08-26 07:13:54+00:00,s/Ify ou/If you/ typo,False,1,1,False,1
 85ed1bf05834f484ce7dfdc37e11b89eec8cee65,Armin Ronacher,armin.ronacher@active-4.com,2011-08-26 07:32:36+00:00,Mentioned View.decorators in the views docs,False,21,0,False,1
-4cb6eea8f1e1edc707874f72cbca43a0f698ec7d,Armin Ronacher,armin.ronacher@active-4.com,2011-08-26 10:21:26+00:00,Split up testsuite and moved it to flask.testsuite.  This fixes #246,False,2575,2336,True,42
+4cb6eea8f1e1edc707874f72cbca43a0f698ec7d,Armin Ronacher,armin.ronacher@active-4.com,2011-08-26 10:21:26+00:00,Split up testsuite and moved it to flask.testsuite.  This fixes #246,False,2575,2336,True,69
 12d74be7d7f62400663911d94783320bdfba86d4,Armin Ronacher,armin.ronacher@active-4.com,2011-08-26 10:24:10+00:00,Added better test runner,False,57,0,False,1
 2b830af2efb4523fa2e2e9b9dfcc33212effe2e6,Armin Ronacher,armin.ronacher@active-4.com,2011-08-26 10:24:42+00:00,Use the better test runner in the makefile,False,1,1,False,1
 3069e2d7f73f80ebc342029616a5cbc5381cfdf1,Armin Ronacher,armin.ronacher@active-4.com,2011-08-26 10:38:43+00:00,Fight the generic asserts!,False,212,212,False,8
@@ -996,7 +996,7 @@ b29834dac37a13f82019aa1c7e9d06622cf5790e,Kamil Kisiel,kamil@kamilkisiel.net,2012
 e08028de5521caf41fc11de8daec2795f1f51088,Simon Sapin,simon.sapin@exyr.org,2012-03-27 14:08:55+00:00,pip vs. easy_install consistency,False,1,1,False,1
 35383ee83c568ce642ffef6733d8b91ebd206185,Pascal Hartig,boyerchen@gmail.com,2012-03-28 07:33:27+00:00,Removed triple-quotes from print statement in setup.py,False,1,1,False,1
 e76db15e26b76bdaed4649474f6509e383142e9c,Sergey,vorobiov@gmail.com,2012-03-31 07:11:12+00:00,Update docs/quickstart.rst,False,1,1,False,1
-7e4b705b3c7124bc5bdd4051705488d8bb31eb5b,Ron DuPlain,ron.duplain@gmail.com,2012-04-01 14:54:00+00:00,Move others.rst to wsgi-standalone.rst.,False,0,0,False,1
+7e4b705b3c7124bc5bdd4051705488d8bb31eb5b,Ron DuPlain,ron.duplain@gmail.com,2012-04-01 14:54:00+00:00,Move others.rst to wsgi-standalone.rst.,False,0,0,False,2
 976c9576bd7b41f955862448c9914774dc47d1cf,Ron DuPlain,ron.duplain@gmail.com,2012-04-01 14:54:27+00:00,Reorder deployment options.,False,40,39,False,4
 9a1d616706d251b19571d908282deadedd89869b,Ron DuPlain,ron.duplain@gmail.com,2012-04-01 14:57:44+00:00,Add simple proxying nginx config to docs.,False,28,6,False,1
 9ab41edbd727d69d6936b866ea606c9b7e7bac8f,Ron DuPlain,ron.duplain@gmail.com,2012-04-01 15:19:51+00:00,Touch up proxying docs.,False,11,6,False,1
@@ -1567,12 +1567,12 @@ b81f72070ec0dc2bede09eedea3d0b0360887720,Paulo Bu,p.bu@tmg.nl,2014-08-28 14:51:5
 05ad436201f8c835ac2a5a317e5cb5fe5e0f3e21,Aaron Schumacher,ajschumacher@gmail.com,2014-08-28 17:35:53+00:00,"typo: ""weather"" -> ""whether""",False,1,1,False,1
 3bd9cdce94f0afe840f3ac1ef00bd9681b415aaf,boreq,boreq@sourcedrops.com,2014-08-31 16:07:26+00:00,Added full_path to the Request object documentation.,False,2,0,False,1
 077d06df5498d51c98983562cff876aff4ab862b,Markus Unterwaditzer,markus@unterwaditzer.net,2014-08-31 19:48:05+00:00,Remove run-simple.py,False,0,5,False,1
-3550b26071e0f392ad67ece2ea5057a292bdc528,Markus Unterwaditzer,markus@unterwaditzer.net,2014-08-31 19:48:21+00:00,Move tests,False,2,6,False,55
-961db8ad7290f1bd91058b11a5de31e27bf28563,Markus Unterwaditzer,markus@unterwaditzer.net,2014-08-31 19:54:45+00:00,Made tests recognizable,False,31,31,False,16
+3550b26071e0f392ad67ece2ea5057a292bdc528,Markus Unterwaditzer,markus@unterwaditzer.net,2014-08-31 19:48:21+00:00,Move tests,False,2,6,False,107
+961db8ad7290f1bd91058b11a5de31e27bf28563,Markus Unterwaditzer,markus@unterwaditzer.net,2014-08-31 19:54:45+00:00,Made tests recognizable,False,31,31,False,31
 8fa5e32d9a1fdf042632bd8fcd0b44dd8031b639,Markus Unterwaditzer,markus@unterwaditzer.net,2014-08-31 19:56:15+00:00,Tests pass now.,False,421,530,False,24
 b93ab41ed12c3dd0c37fb7a85f1aa93966b46d77,Markus Unterwaditzer,markus@unterwaditzer.net,2014-08-31 21:59:43+00:00,Remove testsuite package from setup.py,False,1,1,False,1
 ec863cef5bb3811803337738c93c65541848a403,Markus Unterwaditzer,markus@unterwaditzer.net,2014-08-31 22:00:20+00:00,Update tox,False,4,2,False,1
-8d97d7143079dd862564a1e119ad44817ba176d6,Markus Unterwaditzer,markus@unterwaditzer.net,2014-08-31 22:30:27+00:00,Metadata change,False,24,24,False,8
+8d97d7143079dd862564a1e119ad44817ba176d6,Markus Unterwaditzer,markus@unterwaditzer.net,2014-08-31 22:30:27+00:00,Metadata change,False,24,24,False,9
 df711eac90223db990eae05a60ee1f6b403443e1,Markus Unterwaditzer,markus@unterwaditzer.net,2014-09-01 14:33:28+00:00,Some fixes,False,13,12,True,3
 a497b10d4fe345c524ad7df24a2c44b066a10abe,Markus Unterwaditzer,markus@unterwaditzer.net,2014-09-01 14:49:06+00:00,Don't test old Werkzeug against py3,False,1,1,False,1
 ba82bac3d80400b5520cac7d0a8915414325bcf6,Markus Unterwaditzer,markus@unterwaditzer.net,2014-09-01 16:03:16+00:00,Rework test_config,False,161,168,False,1
@@ -1738,7 +1738,7 @@ ddf0dfa8952852fb5365a794c4fe998a8ff6ba8f,ThiefMaster,adrian@planetcoding.net,201
 6d2c076a3bfafc39eed12a5bca41067c60184c77,Chris Rebert,code@rebertia.com,2015-02-06 21:11:23+00:00,make test_request_preprocessing_early_return more thorough,False,12,2,False,1
 29f7c10a5dea499f64188e29a4e08161dbf14eff,Edward Z. Yang,ezyang@cs.stanford.edu,2015-02-07 23:06:48+00:00,Remove bad security advice about send_file.,False,2,6,False,1
 ffe0c548919843cd277fd4664ddffa8625821a04,Jeff Widman,jeff@jeffwidman.com,2015-02-09 09:03:08+00:00,Grammer and readability fixes,False,8,8,True,1
-0b2556f3ec7b3d4be0b7dab9cea8458e07ab18d4,Keyan Pishdadian,kpishdadian@gmail.com,2015-02-10 16:23:16+00:00,Add lib2to3 fixer base code,False,28,43,False,4
+0b2556f3ec7b3d4be0b7dab9cea8458e07ab18d4,Keyan Pishdadian,kpishdadian@gmail.com,2015-02-10 16:23:16+00:00,Add lib2to3 fixer base code,False,28,43,False,5
 8488a3afa97e12297bdb22586e17b4c0ddf54175,Keyan Pishdadian,kpishdadian@gmail.com,2015-02-11 18:07:24+00:00,Change parsing format to use AST via RedBaron,False,51,27,False,3
 61d5e6a4d4058accec957901be4d1efe2f3f71fa,Keyan Pishdadian,kpishdadian@gmail.com,2015-02-11 18:29:50+00:00,Cleanup,False,1,1,False,2
 c90c4e5e8c796e5dbfa32b30adf68c8582f6162a,Keyan Pishdadian,kpishdadian@gmail.com,2015-02-11 19:29:04+00:00,"Support ""import flask.ext.foo"" format",False,48,2,False,1
@@ -2036,7 +2036,7 @@ b8e826c16bbbada9128b70357c218ef79425499d,Kiss György,kissgyorgy@me.com,2016-06-
 0c459762ea15960886fd0c2960382212c280eee3,John Still,john@jmsdvl.com,2016-07-02 22:03:36+00:00,clarify blueprint 404 error handling in docs,False,23,5,True,1
 b7a0cc61c54dbfebf8c3b21634ec9e37596b1e9a,Olexander Yermakov,mannavard1611@gmail.com,2016-07-05 19:00:43+00:00,Update installation documentation for using 'pip' command (#1920),False,18,29,False,1
 f19d3bd67e0d8213013cf06f47d951c8735515c8,Hyunchel Kim,hyunchel.inbox@gmail.com,2016-07-05 19:46:01+00:00,Enhance tests.test_cli.test_find_best_app (#1882),False,14,11,False,1
-17d4cb3828b9520be6c4e64e6b7548a561aa6e7a,Kyle Lawlor,wgwz@users.noreply.github.com,2016-07-06 00:30:59+00:00,Address #1902: Converts example/flaskr to have a setup.py (#1945),False,323,127,False,26
+17d4cb3828b9520be6c4e64e6b7548a561aa6e7a,Kyle Lawlor,wgwz@users.noreply.github.com,2016-07-06 00:30:59+00:00,Address #1902: Converts example/flaskr to have a setup.py (#1945),False,323,127,False,33
 1e5746bb2b0ca82d2bd77edf1f153fdcca70503f,David Lord,davidism@gmail.com,2016-07-06 15:02:13+00:00,"persona is discontinued, remove example closes #1947",False,0,199,True,7
 fe53da45c56fbc01ee38f9fab762b7fb0bfbc4e4,Shakib Hossain,shakib609@users.noreply.github.com,2016-07-16 15:59:44+00:00,Update allowed_file function in fileuploads.rst,False,1,1,False,1
 55f9af72e35449718d405cc140c4705c12239ff2,Ioan Vancea,ionut@vioan.ro,2016-07-28 14:34:48+00:00,Added a missing module to import statement,False,1,1,False,1
@@ -2053,7 +2053,7 @@ e6d7a43ccd8e13ba5e4e3f7c1e95e90de6500b52,Auke Willem Oosterhoff,orangetux@users.
 863e5cca1b498fb3170981892e820df97f4200e7,Zev Averbach,zev@averba.ch,2016-08-20 21:13:07+00:00,added indentation to changed structure,False,18,18,False,1
 f193f590bc33bde70fad200782350beac3506585,David Lord,davidism@gmail.com,2016-08-21 15:47:12+00:00,clean up new json tests,False,15,15,False,1
 3313b8b0a4bd60768b047648365bffd952411d17,sanderl-mediamonks,sanderl@mediamonks.com,2016-08-22 09:49:52+00:00,Use the correct Celery result backend setting,False,1,1,False,1
-5f009374fd28aba381f375391b70ac131926bd9d,Kyle Lawlor,wgwz@users.noreply.github.com,2016-08-22 18:52:54+00:00,Update minitwit & improve testing for examples (#1954),False,29,11,False,17
+5f009374fd28aba381f375391b70ac131926bd9d,Kyle Lawlor,wgwz@users.noreply.github.com,2016-08-22 18:52:54+00:00,Update minitwit & improve testing for examples (#1954),False,29,11,False,25
 e00e2c22aadf9e5b9dc353c31f1b70dad488b47a,Armin Ronacher,armin.ronacher@active-4.com,2016-08-25 13:41:46+00:00,Disable logger propagation by default,False,5,0,False,2
 71e10be28665eee6a919045f9e5d8773508dc756,Markus Unterwaditzer,markus@unterwaditzer.net,2016-08-26 01:08:03+00:00,Properly remove f.name usage in send_file (#1988),False,103,30,False,4
 098ea0c8ca3b2f3c6715b1048bec6a42db6298e1,Markus Unterwaditzer,markus@unterwaditzer.net,2016-08-27 12:32:53+00:00,Only passthrough_errors if PROPAGATE_EXCEPTIONS,False,5,4,False,3
@@ -2066,7 +2066,7 @@ ccd02bfe8c90ee8dbf30cc2be61a7d483ff24cab,Afonso Queirós,afonso.queiros@delivery
 c4ec6954e57b1ab3cb5a0d178e6030f8bab6c149,Markus Unterwaditzer,markus@unterwaditzer.net,2016-09-06 20:32:34+00:00,Don't passthrough_errors unless instructed. (#2006),False,1,6,False,3
 dbcd64e2ee4c21775a8b06b467e2d2aeae76c9d4,Markus Unterwaditzer,markus@unterwaditzer.net,2016-09-07 16:18:53+00:00,Changelog for #2006,False,2,0,False,1
 9cd32cac32433d7ea03cbd64de6ab5c8ea64a981,Armin Ronacher,armin.ronacher@active-4.com,2016-09-08 08:55:59+00:00,Corrected after response for error handlers,False,50,4,True,3
-e6f9d2b41417b442946acfede9200d361ac401cc,Kyle Lawlor,wgwz@users.noreply.github.com,2016-09-08 13:19:48+00:00,Clean up tutorial docs for installable app pattern with flaskr (#2002),False,67,40,False,8
+e6f9d2b41417b442946acfede9200d361ac401cc,Kyle Lawlor,wgwz@users.noreply.github.com,2016-09-08 13:19:48+00:00,Clean up tutorial docs for installable app pattern with flaskr (#2002),False,67,40,False,9
 c687ffb1921ce755eb32e105c4f689c0cb4afd81,Akbar Ibrahim,iakbar@gmail.com,2016-09-08 15:34:51+00:00,Fixed error in errorhandler doc string. (#2014),False,1,1,True,1
 c54c538c1148c07df808acf701776f6db180302f,Andrew Arendt,andrewarendt@gmail.com,2016-09-08 17:24:07+00:00,fixed deprecated syntax in setup.cfg (#2015),False,1,1,True,1
 19fbe3a18f36b02f22f8f545e015f60343c844ac,rocambolesque,rocambolesquedev@gmail.com,2016-09-09 10:11:18+00:00,Add scheme to url_build error handler parameters,False,4,0,True,2
@@ -2128,7 +2128,7 @@ e49b73d2cf7d08a6f3aa3940b4492ee1f3176787,wgwz,klawlor419@gmail.com,2016-12-30 17
 582a878ad96b59207931635fa65704c5ab295535,Markus Unterwaditzer,markus@unterwaditzer.net,2016-12-30 21:28:43+00:00,Init 0.13 changelog,False,5,0,False,1
 31e25facd3972b42d118792c847299cc8b2b25a5,Paul Brown,paul90brown@gmail.com,2016-12-30 21:40:30+00:00,update change log,False,2,0,False,1
 49386ee69e92aa23edefbfff01fd425c5fbe33d1,Markus Unterwaditzer,markus@unterwaditzer.net,2016-12-31 15:31:44+00:00,Inherit Werkzeug docs (#2135),False,1,57,False,1
-92fa444259fe32debf922eddbd6d18e7d69fdfaa,wgwz,klawlor419@gmail.com,2016-12-31 17:08:25+00:00,Moves largerapp into patterns dir and add test,False,13,0,False,9
+92fa444259fe32debf922eddbd6d18e7d69fdfaa,wgwz,klawlor419@gmail.com,2016-12-31 17:08:25+00:00,Moves largerapp into patterns dir and add test,False,13,0,False,16
 46c1383919454ae281967316d6d6fb33bce9b773,wgwz,klawlor419@gmail.com,2016-12-31 17:37:39+00:00,Remove unneccessary arg in client fixture,False,1,1,False,1
 1b7258f816c2e025acc03a4e775d41a9d4477850,wgwz,klawlor419@gmail.com,2016-12-31 23:51:00+00:00,Provides a link to the examples src,False,5,4,False,1
 09973a7387d6239bae310af6c1d580f191b47c0a,Bryce Guinta,bryce.paul.guinta@gmail.com,2017-01-02 02:51:21+00:00,Fix fastcgi lighttpd example documentation. (#2138),False,1,1,True,1
@@ -2179,7 +2179,7 @@ f7d6d4d4f60dfbebd80d9bbe9e68ebdd00d89dd6,Markus Unterwaditzer,markus@unterwaditz
 a34d0e6878c8c8a5fab05a69785c443f3c17075d,Markus Unterwaditzer,markus@unterwaditzer.net,2017-03-31 16:43:36+00:00,Bump version number to 0.12.1,False,1,1,False,1
 07a705888cbdf2641f3686f6d87575ef99093c7e,Markus Unterwaditzer,markus@unterwaditzer.net,2017-03-31 16:43:52+00:00,Bump to dev version,False,1,1,False,1
 c935eaceafebaf167f6422fdbd0de3b6bbb96bdf,Markus Unterwaditzer,markus@unterwaditzer.net,2017-03-31 16:44:14+00:00,"Revert ""Handle BaseExceptions (#2222)""",False,0,23,False,3
-8cf32bca519723c5d97f123127cdec81dba868f6,wgwz,klawlor419@gmail.com,2017-04-02 00:27:28+00:00,Adds in blueprints and an application factory,False,95,62,False,10
+8cf32bca519723c5d97f123127cdec81dba868f6,wgwz,klawlor419@gmail.com,2017-04-02 00:27:28+00:00,Adds in blueprints and an application factory,False,95,62,False,11
 54b6fc8de689a726aa01a0f2a39ce428e7a69712,wgwz,klawlor419@gmail.com,2017-04-02 15:55:05+00:00,Add in a fixture utilizing app factory,False,72,24,False,6
 ae1ac2053bcf0c77de32fc7915e36f8ca2f5c961,Adam Geitgey,ageitgey@gmail.com,2017-04-04 20:26:40+00:00,Correct imports in file upload example (#2230),False,1,1,False,1
 d76d68cd381df4a8c3e2e636c98b5bfa02ab37e4,asilversempirical,asilvers@empirical.com,2017-04-06 15:26:01+00:00,Update out of date jsonify documentation,False,4,5,False,1
@@ -2305,7 +2305,7 @@ b9c8c9bad124790ff0a8a9615d3d40a3b6fe2d83,David Lord,davidism@gmail.com,2017-05-2
 42905b8a55adf66a77b2b11797092a64b51d526e,David Lord,davidism@gmail.com,2017-05-30 02:41:07+00:00,set description for trap as well as debug test for key error description,False,8,3,True,2
 8f3563cf79024056987864ad4229f03e6c1aec99,David Lord,davidism@gmail.com,2017-05-30 02:46:33+00:00,fix operator precedence,False,1,1,True,1
 859d9a9d5c3da114132ec9f0e515e1fa8030f68f,David Lord,davidism@gmail.com,2017-06-01 01:02:23+00:00,show nice message when registering error handler for unknown code clean up error handler docs closes #1837,False,79,54,True,3
-5e1ced3c055f7eb567bf7266c98de3d44ceea1b4,David Lord,davidism@gmail.com,2017-06-02 05:47:23+00:00,"make session serializer extensible support serializing 1-item dicts with tag as key refactor serializer into flask.json.tag module continues #1452, closes #1438, closes #1908",False,201,140,True,4
+5e1ced3c055f7eb567bf7266c98de3d44ceea1b4,David Lord,davidism@gmail.com,2017-06-02 05:47:23+00:00,"make session serializer extensible support serializing 1-item dicts with tag as key refactor serializer into flask.json.tag module continues #1452, closes #1438, closes #1908",False,201,140,True,5
 ca176cb903f9566be07e359791e364ce2fe0b1bc,David Lord,davidism@gmail.com,2017-06-02 13:36:13+00:00,pass serializer at tag init instead of to each method split tagged dict and passthrough into separate cases add docstrings,False,133,68,False,1
 bbd15d53ad129a2ef984fdf4dca1d93f2d913803,David Lord,davidism@gmail.com,2017-06-02 13:49:55+00:00,docs style cleanup [ci skip],False,34,28,False,2
 9bee2500dde2976befd7e88de5d403a26d7ad675,David Lord,davidism@gmail.com,2017-06-02 15:09:37+00:00,finish documentation [ci skip],False,50,22,False,2
@@ -2401,7 +2401,7 @@ c23a63a185104b4dc39fe53d82254059c5ff4727,Armin Ronacher,armin.ronacher@active-4.
 777cc17de34622a7f8324a3ce42fbc589d86476b,ThiefMaster,adrian@planetcoding.net,2017-11-24 23:53:43+00:00,Fix broken test,False,4,0,True,1
 d6df70de809a51a4e1cfbb58f486e8d97a2eb439,David Lord,davidism@gmail.com,2017-11-26 20:50:36+00:00,include tox.ini in sdist,False,1,1,False,1
 602c771327961ec28051b8fb60ba70e2091df565,Grey Li,withlihui@gmail.com,2017-12-01 08:03:52+00:00,Docs: update built-in server description,False,2,3,False,1
-9520fbdcb21a43e3c30225c6643e7dd2d4c4a692,Hsiaoming Yang,me@lepture.com,2017-12-02 08:09:28+00:00,Rename GitHub templates to md. They are Markdown.,False,0,0,False,2
+9520fbdcb21a43e3c30225c6643e7dd2d4c4a692,Hsiaoming Yang,me@lepture.com,2017-12-02 08:09:28+00:00,Rename GitHub templates to md. They are Markdown.,False,0,0,False,4
 601cd90fdbb76f972442f3841a2f4d25e5d6f200,Ngalim Siregar,ngalim.siregar@gmail.com,2017-12-03 07:37:52+00:00,update pycharm instructions,False,3,4,False,2
 5892a6f2c5aefeb54598a824c9775b487999ba90,Ngalim Siregar,ngalim.siregar@gmail.com,2017-12-03 08:05:20+00:00,Update PyCharm image,False,0,0,False,1
 d08d96acbcabcde23307ed060f71f95ba9cb7b8d,Vladimir Kroz,vkroz@users.noreply.github.com,2017-12-05 16:54:59+00:00,Fix code example for HTTP Methods,False,2,2,True,1
@@ -2445,7 +2445,7 @@ af32ea0b9449a2f4aeb858f546cdfea7254342fb,David Lord,davidism@gmail.com,2018-02-0
 9bf5c3b3a3bdc3f2f2dcca2b5747378470d0d354,David Lord,davidism@gmail.com,2018-02-07 14:56:14+00:00,update project metadata new readme readme as setup.py long_description links in changes git in authors add travis osx env break out docs build in travis remove python_requires for now,False,310,653,False,16
 310fbfcf64f40f237068fddbbbe45315f9935eca,David Lord,davidism@gmail.com,2018-02-08 18:57:40+00:00,revert copyright year to project start add copyright header to files,False,167,52,False,52
 a9a078c93f412094492ea547492d697ff48ee0cd,David Lord,davidism@gmail.com,2018-02-08 21:04:19+00:00,install python in travis osx env,False,9,0,False,1
-c3dd7b8e4c9e322c413f4a49e5d15aceafd17c2d,David Lord,davidism@gmail.com,2018-02-09 22:39:05+00:00,rewrite tutorial docs and example,False,3340,2237,False,103
+c3dd7b8e4c9e322c413f4a49e5d15aceafd17c2d,David Lord,davidism@gmail.com,2018-02-09 22:39:05+00:00,rewrite tutorial docs and example,False,3340,2237,False,104
 0887245bfde8e5d65cc3d807dc574a0a07511eb4,zcchen,chen.bill.bill@gmail.com,2018-02-12 10:38:54+00:00,"Add re.sub for blueprint add_url_rule handler, prevent '/a//b/'(blueprint.url_prefix='/a/' and the route is '/b/') happened.",False,2,0,False,1
 575021c07be6b168ca4c3664ea484248c9ffe960,Josh Holland,anowlcalledjosh@gmail.com,2018-02-12 22:26:02+00:00,Fix docs for test_request_context,False,2,2,True,1
 8cec2010c0564bbd6e1f9cd8881404f70178247f,Armin Ronacher,armin.ronacher@active-4.com,2018-02-19 20:20:03+00:00,Do not enable subdomain matching by default Updated tests for new subdomain matching Added a test to validate matching behavior,False,52,7,False,4
@@ -2585,7 +2585,7 @@ b9b88b0cdf70190dee5c7d31a83efb1cae888a63,Alexis Benoist,alexis-benoist@users.nor
 21b0aa6dd8b471a72af942a84d58336e2dd68fcb,Grey Li,withlihui@gmail.com,2018-09-09 08:41:56+00:00,Add prefix for all commands in documentation (#2877),False,112,112,False,19
 3e86fd25e9638898618cda8352402f4281bf809b,garenchan,1412950785@qq.com,2018-09-17 08:18:52+00:00,fix issue: no theme named 'flask' found,False,1,0,True,1
 067c772588f69f397eeff70019320506b47bb239,garenchan,1412950785@qq.com,2018-09-17 13:05:53+00:00,remove DocVersion related,False,1,6,False,1
-ba868d681aac8273ad785ebf28f4a043b737ab78,David Lord,davidism@gmail.com,2018-09-17 15:35:28+00:00,update sphinx config,False,16,80,False,6
+ba868d681aac8273ad785ebf28f4a043b737ab78,David Lord,davidism@gmail.com,2018-09-17 15:35:28+00:00,update sphinx config,False,16,80,False,9
 0f4c9f1d57cc72e1407364f1cdac5737ee3c60f5,David Lord,davidism@gmail.com,2018-09-17 15:35:53+00:00,reformat sphinx config,False,48,47,False,1
 a0ac95cc53cf8fd559e83983c81a260746a32894,Ondřej Nový,ondrej.novy@firma.seznam.cz,2018-09-18 07:48:16+00:00,Install CONTRIBUTING.rst with MANIFEST.in,False,1,1,False,1
 aa7e15dcbab208ca404bcecd94cbe6fc583150dc,garenchan,1412950785@qq.com,2018-09-19 02:39:56+00:00,"Reduce unnecessary function calls. When propagate exceptions, the function call of ""_find_error_handler"" makes no sense.",False,1,2,False,1
@@ -2721,7 +2721,7 @@ d981cc678af3bbd30ea1cde54fd6e1b24398351f,ultimecia7,ultimecia7@gmail.com,2019-05
 b46f5942a528053034fecf210572ee04bc4a3284,Jon S. Stumpf,jon.stumpf@gmail.com,2019-05-31 18:53:26+00:00,address flake8 issues,False,89,92,False,23
 45b2e7702dd76b11156c9b9b5af707be2b5480ca,Diego Alberto Torres Quintanilla,diegoalbertotorres@gmail.com,2019-05-31 18:54:03+00:00,Guard against missing request context in logging docs.,False,8,3,False,1
 a3272941ce76a212e9d8d55722a0b230b963411d,Paul Butler,paul.butler@twosigma.com,2019-05-31 19:33:06+00:00,Clarify documentation about how url_for uses configuration values (#2759),False,7,1,False,2
-ca278a8694f42e569a6d9f7d71c669465019bf06,David Lord,davidism@gmail.com,2019-06-01 15:00:25+00:00,move to src directory,False,6,4,False,22
+ca278a8694f42e569a6d9f7d71c669465019bf06,David Lord,davidism@gmail.com,2019-06-01 15:00:25+00:00,move to src directory,False,6,4,False,42
 43483683b2bc8da85f00ccccdfb8d9d5c77a6bb3,David Lord,davidism@gmail.com,2019-06-01 15:35:03+00:00,apply reorder-python-imports pre-commit config,False,291,246,False,56
 53c893b646252d610e877eb9385e9e250a1ae5e1,David Lord,davidism@gmail.com,2019-06-01 16:22:20+00:00,fix string concats left over by black,False,17,18,True,10
 b89bf9e6d7555743903ed3820156c3da7a571411,vdanain,vdanain@student.42.fr,2019-06-02 17:40:47+00:00,document Blueprint params,False,18,0,False,1
@@ -2739,7 +2739,7 @@ c65863912ba3c93d014378e21402c97babca272b,David Lord,davidism@gmail.com,2019-06-1
 e666f7a69c737fef8236237671be4da5910e9113,David Lord,davidism@gmail.com,2019-06-22 20:09:09+00:00,standardize license and copyright,False,133,178,False,44
 24498afed5075583ecd5667b105b4a315a25051e,David Lord,davidism@gmail.com,2019-06-22 20:10:50+00:00,standardize project metadata,False,68,281,False,6
 7d779580004c0aa481648f1165e87e6ce4bac087,David Lord,davidism@gmail.com,2019-06-23 19:21:31+00:00,"use sphinx-issues, rewrap changelog",False,614,660,False,2
-28b35c55a1fd7963227011b1a8a3dae2feb308a3,David Lord,davidism@gmail.com,2019-06-23 19:27:25+00:00,update docs config,False,115,253,False,13
+28b35c55a1fd7963227011b1a8a3dae2feb308a3,David Lord,davidism@gmail.com,2019-06-23 19:27:25+00:00,update docs config,False,115,253,False,15
 cb6272ccc8a836b402d518cf1f90328cf06cd7ea,David Lord,davidism@gmail.com,2019-06-23 22:37:51+00:00,fix docks linkcheck,False,63,81,True,22
 dbe51dc09ddc1e5cae82226e2cac1dae0ba9116d,David Lord,davidism@gmail.com,2019-06-23 23:25:40+00:00,remove union merge attr,False,0,1,False,1
 871e6d6a9d1c453716f68e4e88268961d067b26d,David Lord,davidism@gmail.com,2019-06-26 21:32:20+00:00,don't clear BadRequestKeyError args,False,16,6,False,3
@@ -3004,7 +3004,7 @@ c6c6408c3fb96245a2e2afc4b754cdf065fdad47,pgjones,philip.graham.jones@googlemail.
 fd62210f583e90764be6e8d9f295f37f33a65e48,pgjones,philip.graham.jones@googlemail.com,2021-02-21 12:55:30+00:00,Utilise defaultdicts,False,23,21,False,3
 83d358d2c43c79b7d7fe5365e079447296c65eaf,pgjones,philip.graham.jones@googlemail.com,2021-02-23 20:19:53+00:00,"remove _blueprint_order, dicts are ordered",False,5,6,False,1
 3cd615a1d6db7e319c27bca2499ab7390065f090,David Lord,davidism@gmail.com,2021-02-24 18:09:15+00:00,update project links,False,26,18,False,3
-9e7d3a6b694b27f997266889ae463e06dd83a189,David Lord,davidism@gmail.com,2021-02-24 18:09:38+00:00,docs rename changelog to changes,False,4,5,False,4
+9e7d3a6b694b27f997266889ae463e06dd83a189,David Lord,davidism@gmail.com,2021-02-24 18:09:38+00:00,docs rename changelog to changes,False,4,5,False,5
 0c7cbe2d1186f53efcd0da0589a2eaf0382e4d39,David Lord,davidism@gmail.com,2021-02-24 18:09:50+00:00,move version to setup.cfg,False,1,7,False,2
 f92e820b4bf357e9792d08ce398802715a63eafe,pgjones,philip.graham.jones@googlemail.com,2021-02-24 21:18:12+00:00,Nested blueprints,False,154,56,False,5
 49b7341a491e01cd6a08238ca63bd46ae53a009f,Grey Li,withlihui@gmail.com,2021-02-25 17:42:44+00:00,update json.dumps for http_date changes,False,12,17,False,3
@@ -3244,7 +3244,7 @@ aab064fee164aa9f0ee35ba3065b031655888ce5,David Lord,davidism@gmail.com,2022-01-1
 7c5f17a55e8cd233db17f4944a482cc497a6e7c6,David Lord,davidism@gmail.com,2022-02-09 15:39:33+00:00,update requirements,False,10,6,False,3
 1be65b1b699b0512e3b38e3e05d42d083cfd12f1,David Lord,davidism@gmail.com,2022-02-09 19:13:03+00:00,overriding FlaskClient.open works with redirects,False,33,30,False,2
 761d7e165244709221888827cec764d8f3a3d21a,David Lord,davidism@gmail.com,2022-02-13 21:57:33+00:00,rewrite testing docs,False,226,370,False,2
-6f6e3289da182593fb296da072049ade729adeea,David Lord,davidism@gmail.com,2022-02-14 18:33:25+00:00,remove javascript fetch polyfill,False,22,24,False,7
+6f6e3289da182593fb296da072049ade729adeea,David Lord,davidism@gmail.com,2022-02-14 18:33:25+00:00,remove javascript fetch polyfill,False,22,24,False,8
 702d973b1f55326526d764e3668900383ad8f4ef,David Lord,davidism@gmail.com,2022-02-14 19:34:37+00:00,release version 2.0.3,False,2,2,False,2
 6f79cb8a23467aa01f94f6ad53790f468ba77c76,Colin Adams,colin@recidiviz.org,2022-02-17 05:12:01+00:00,Fix typing on `app.session_interface`,False,2,1,True,1
 ad13dbc826a23d3ce53e50944a15b1e2bc168abd,David Lord,davidism@gmail.com,2022-02-18 00:26:06+00:00,pin setuptools for reorder_python_imports,False,1,0,False,1
@@ -3550,7 +3550,7 @@ ed8ddb6a3a14ae332823b0a266b02a5ef024cbb3,David Lord,davidism@gmail.com,2023-06-0
 c8cf4694c60f0d81809468a1b45ec730496cc546,David Lord,davidism@gmail.com,2023-06-08 21:33:16+00:00,unpin sphinx and sphinx-tabs,False,9,11,False,2
 bda295d37fa3809c95a93d01dd605d0222109889,David Lord,davidism@gmail.com,2023-06-09 16:34:42+00:00,fix use of importlib.util.find_spec,False,39,81,True,3
 8e33b7b3e254f2a93101bcce21f85ff203831a4c,David Lord,davidism@gmail.com,2023-06-09 16:41:17+00:00,update werkzeug requirement,False,2,2,False,2
-a64588f87a2bd7ba557814ec039e3b2af2ce842d,pgjones,philip.graham.jones@googlemail.com,2023-06-10 11:42:24+00:00,Move file to sansio,False,0,0,False,3
+a64588f87a2bd7ba557814ec039e3b2af2ce842d,pgjones,philip.graham.jones@googlemail.com,2023-06-10 11:42:24+00:00,Move file to sansio,False,0,0,False,6
 0ec7f713d679ceed2c605e62ac5d38d579f29fa0,pgjones,philip.graham.jones@googlemail.com,2023-06-11 14:03:45+00:00,Split the App and Blueprint into Sansio and IO parts,False,1622,1353,False,10
 a7ae372f2f58343a7eb56209f29eb9879e171b58,mohammad m. moniri,mmmoniri77@gmail.com,2023-06-21 14:54:33+00:00,update import of declarative_base from SQLAlchemy,False,1,2,False,1
 aca7d5637d0c1c95b961e3396039869c6e981e23,David Lord,davidism@gmail.com,2023-06-27 14:11:22+00:00,update dependencies,False,17,19,False,7
@@ -3641,7 +3641,7 @@ a4bada52d0c5442011665eb1ad4bdb61c06d28fe,dependabot[bot],49699333+dependabot[bot
 d2030595dcdc8ca5701504f00255360fb12a3a2b,David Lord,davidism@gmail.com,2024-02-03 20:54:41+00:00,release version 3.0.2,False,2,2,False,2
 ad36383951c130f16e02b5f61b1161da99bc1ca4,pre-commit-ci[bot],66853113+pre-commit-ci[bot]@users.noreply.github.com,2024-02-05 20:28:43+00:00,[pre-commit.ci] pre-commit autoupdate,False,1,1,False,1
 0e59442f6cce9442c1dcaf8515df7182312fa6cd,Sviatoslav Sydorenko (Святослав Сидоренко),webknjaz@redhat.com,2024-02-27 00:24:27+00:00,Use per-release URLs in GH env UI when publishing to the PyPI,False,5,3,False,1
-87d5f5b9a9697434e6d972b021201105eabb54e6,David Lord,davidism@gmail.com,2024-04-07 17:24:40+00:00,update project files (#5457),False,377,317,False,35
+87d5f5b9a9697434e6d972b021201105eabb54e6,David Lord,davidism@gmail.com,2024-04-07 17:24:40+00:00,update project files (#5457),False,377,317,False,36
 be508c618411d72281672980abb19b2150581943,dependabot[bot],49699333+dependabot[bot]@users.noreply.github.com,2024-04-07 18:04:59+00:00,Bump the github-actions group with 3 updates,False,6,6,False,3
 7320e311a0a3f190351173f8be90cab31dadbf73,David Lord,davidism@gmail.com,2024-04-07 18:22:02+00:00,start version 3.0.3,False,7,1,False,2
 db461112c70d5f2bf93c7a6ac27eeb665c232dd0,David Lord,davidism@gmail.com,2024-04-07 18:30:30+00:00,access sha1 lazily,False,13,1,False,2
@@ -3699,17 +3699,17 @@ dffe3034825edc4f84aded013fc9c6590e545ed5,David Lord,davidism@gmail.com,2024-10-1
 96800fb673cb7b2d75476096798e701e3e6d26bc,David Lord,davidism@gmail.com,2024-10-24 20:28:46+00:00,update test workflow trigger,False,3,11,False,1
 5e8cb740187c0561b36323dfc8510e58c3066838,David Lord,davidism@gmail.com,2024-10-24 20:29:34+00:00,update test workflow trigger,False,1,1,False,1
 1d610e44b396d11113bb6a5d168cc5e996a6dfb9,David Lord,davidism@gmail.com,2024-10-31 19:28:46+00:00,drop support for Python 3.8,False,25,42,False,12
-227838c4727ba780e6fb4a7c372ae62357cac4c6,David Lord,davidism@gmail.com,2024-10-31 19:59:47+00:00,no need for separate requirements-skip folder anymore,False,3,4,False,5
+227838c4727ba780e6fb4a7c372ae62357cac4c6,David Lord,davidism@gmail.com,2024-10-31 19:59:47+00:00,no need for separate requirements-skip folder anymore,False,3,4,False,8
 39e7208366bcf549fd7a2678a6d815dfe39196c5,David Lord,davidism@gmail.com,2024-10-31 20:04:44+00:00,update dev dependencies,False,57,56,False,6
 8f37c82f6144fffc2ed30e49ee81a54702a0f317,David Lord,davidism@gmail.com,2024-10-31 20:11:06+00:00,update min dependencies,False,13,11,False,5
 c7a53888a1a514619b0611fd8b7928592f4ed612,David Lord,davidism@gmail.com,2024-11-01 20:13:05+00:00,add config and docs for limits,False,231,33,False,7
 df201ed152b61c439ea1ace179f35b424594ba6c,David Lord,davidism@gmail.com,2024-11-01 23:44:17+00:00,fix js example test,False,1,1,True,1
 8aa161a43731795841fa2678d3dff0559cee527e,David Lord,davidism@gmail.com,2024-11-02 00:18:52+00:00,add sqlite datetime converter,False,14,0,False,2
-a9b99b3489cc24b5bed99fbadbd91f598a5a1420,David Lord,davidism@gmail.com,2024-11-02 01:00:39+00:00,update example project metadata,False,6,4,False,5
+a9b99b3489cc24b5bed99fbadbd91f598a5a1420,David Lord,davidism@gmail.com,2024-11-02 01:00:39+00:00,update example project metadata,False,6,4,False,7
 98ae71897600a3162f529b1b30c70b8abdf0961b,David Lord,davidism@gmail.com,2024-11-02 01:06:34+00:00,fix mypy finding,False,1,1,True,1
 6c44dd4bb8e4f2ca5f135f172de4725b2cada155,David,39418842+cheesecake87@users.noreply.github.com,2024-11-06 17:47:57+00:00,update helpers.send_from_directory docstring (#5599),False,2,1,False,1
 2c3160304278d323da8485057770926d1b582579,David Lord,davidism@gmail.com,2024-11-07 19:27:51+00:00,update env file precedence,False,90,47,False,3
-e13373f838ab34027c5a80e16a6cb8262d41eab7,David Lord,davidism@gmail.com,2024-11-08 16:09:01+00:00,enable secret key rotation,False,55,7,False,9
+e13373f838ab34027c5a80e16a6cb8262d41eab7,David Lord,davidism@gmail.com,2024-11-08 16:09:01+00:00,enable secret key rotation,False,55,7,False,12
 470e2b8d17fd0032271b21f1d6775d48c3855a79,David Lord,davidism@gmail.com,2024-11-08 17:48:59+00:00,update min blinker version,False,4,4,False,4
 4995a775df21a206b529403bc30d71795a994fd4,David Lord,davidism@gmail.com,2024-11-11 04:13:05+00:00,fix subdomain_matching=False behavior,False,98,43,True,5
 4f7156f2c3271613b34d04040b502b9d7ae35eb9,David Lord,davidism@gmail.com,2024-11-13 04:32:53+00:00,configure and check trusted_hosts,False,40,0,False,4

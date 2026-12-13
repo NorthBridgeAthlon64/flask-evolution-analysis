@@ -1,7 +1,7 @@
 ﻿year,module,bug_fix_count
 2010,__init__.py,2
 2010,app.py,41
-2010,config.py,1
+2010,config.py,2
 2010,ctx.py,2
 2010,globals.py,2
 2010,helpers.py,8
@@ -81,6 +81,7 @@
 2017,ctx.py,1
 2017,helpers.py,7
 2017,json.py,1
+2017,json/__init__.py,1
 2017,json/tag.py,1
 2017,sessions.py,2
 2018,_compat.py,1
