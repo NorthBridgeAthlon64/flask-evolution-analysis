@@ -138,6 +138,22 @@ def analyze(data_dir: str | Path = "data", sample_size: int = 50) -> dict[str, p
     sample["human_label"] = ""  # 留空给人工核验填：TP / FP
     sample["note"] = ""
 
+    # 回填已有标注：重跑流水线时不丢失人工核验结果（random_state=42 固定样本，
+    # 按 commit_hash 匹配旧 CSV 里已填的 human_label / note）
+    existing_path = data_dir / "bug_accuracy_sample.csv"
+    if existing_path.exists():
+        try:
+            old = pd.read_csv(existing_path)
+            if {"commit_hash", "human_label"}.issubset(old.columns):
+                labeled = old[old["human_label"].astype(str).str.strip() != ""]
+                labeled = labeled.dropna(subset=["human_label"]).set_index("commit_hash")
+                for col in ["human_label", "note"]:
+                    if col in labeled.columns:
+                        sample[col] = sample["commit_hash"].map(
+                            labeled[col]).fillna(sample[col])
+        except Exception:
+            pass  # 旧文件损坏时忽略，不阻断流水线
+
     fp_count = sample["auto_flag_fp"].sum()
     auto_precision = (1 - fp_count / len(sample)) * 100 if len(sample) else 0
 
@@ -207,7 +223,28 @@ def save(result: dict, data_dir: str | Path = "data") -> None:
     result["yearly_trend"].to_csv(data_dir / "bug_trend_yearly.csv", index=False, encoding="utf-8-sig")
     result["module_yearly"].to_csv(data_dir / "bug_module_yearly.csv", index=False, encoding="utf-8-sig")
     result["heatmap"].to_csv(data_dir / "bug_module_yearly_heatmap.csv", index=False, encoding="utf-8-sig")
-    result["accuracy_sample"].to_csv(data_dir / "bug_accuracy_sample.csv", index=False, encoding="utf-8-sig")
+    acc = result["accuracy_sample"]
+    acc.to_csv(data_dir / "bug_accuracy_sample.csv", index=False, encoding="utf-8-sig")
+
+    # 若已有人工标注，自动生成准确率汇总（重跑流水线时随标注同步更新）
+    if "human_label" in acc.columns:
+        labeled = acc[acc["human_label"].astype(str).str.strip().isin(["TP", "FP"])]
+        if len(labeled):
+            tp = int((labeled["human_label"] == "TP").sum())
+            fp = int((labeled["human_label"] == "FP").sum())
+            summary = pd.DataFrame([{
+                "sample_size": len(labeled),
+                "true_positive": tp,
+                "false_positive": fp,
+                "precision": round(tp / len(labeled), 4),
+                "labeling_criteria": (
+                    "TP=修复Flask运行时或测试代码的真实功能缺陷；"
+                    "FP=typo/文档/CI/格式化/changelog/非缺陷开发提交"
+                ),
+            }])
+            summary.to_csv(data_dir / "bug_accuracy_summary.csv",
+                           index=False, encoding="utf-8-sig")
+
     if "correlation" in result:
         result["correlation"].to_csv(data_dir / "bug_vs_complexity.csv", index=False, encoding="utf-8-sig")
 

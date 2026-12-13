@@ -1,0 +1,2 @@
+﻿sample_size,true_positive,false_positive,precision,labeling_criteria
+50,20,30,0.4,TP=修复Flask运行时或测试代码的真实功能缺陷；FP=typo/文档/CI/格式化/changelog/非缺陷开发提交

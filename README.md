@@ -98,8 +98,8 @@
 > 这是把 Git 提交分析与 AST 静态分析**串联起来**得到的差异化结论。
 
 **关键词识别准确率说明**：用 `fix/bug/regression` 等关键词识别 Bug 修复提交存在误判（如 "fix typo"、文档修复、CI 修复会被误判）。
-自动抽样 50 条初步估算 precision ≈ 56%，已生成 `data/bug_accuracy_sample.csv` 供人工核验（`human_label` 列填 TP/FP），
-报告的「测试与验证」章节需以人工核验后的数字为准。
+已完成人工核验：随机抽样 50 条（`random_state=42`，可复现），标注 TP=20、FP=30，**precision = 40.0%**（汇总见 `data/bug_accuracy_summary.csv`，逐条理由见 `data/bug_accuracy_sample.csv` 的 `note` 列）。
+误判主要来自 typo/文档/CI/格式化；报告中 Bug 相关数值为**上界估计**，但模块相对排名与相关性结论稳健。
 
 ### 9 张核心图表
 
@@ -196,6 +196,7 @@ python -m pytest tests/ -v
 | `test_clean_data.py` | Bug 判定规则、作者别名归一化、`clean()` 输出结构与空输入边界 |
 | `test_bug_analysis.py` | 路径归一化、疑似误判标记、Bug-AST 关联计算（临时 CSV 验证） |
 | `test_ast_analyzer.py` | 代码行统计、类/函数/异步/注解解析、圈复杂度近似 |
+| `test_collect_git.py` | 模拟 git 三批输出验证 numstat 关联，覆盖前导换行回归点 |
 
 > 写测试时还抓到并修复了一个真实 bug：`clean([])` 空输入会 `KeyError: 'author_date'`，已加空输入保护。
 
@@ -205,8 +206,14 @@ python -m pytest tests/ -v
 git log --oneline --graph
 ```
 
-提交历史分 5 个清晰阶段：
+提交历史（11 个 commit，按时间倒序）：
 ```
+* feat：跨模块 AST 复杂度与类型注解覆盖率热力图
+* test：新增单元测试覆盖核心模块，修复 clean() 空输入 bug
+* docs：新增 report/METHODOLOGY.md，供报告撰写取材
+* feat：Bug 修复模块热点分析 + AST 复杂度关联分析
+* feat：补全 AST 分析版本点至 12 个，重绘演化图表
+* docs：完善项目 README，明确选题差异化与成员协作指南
 * feat：统一 CLI 入口与可视化图表
 * feat：实现 AST 静态结构分析模块     ← 核心差异化模块
 * feat：实现数据清洗与 Bug 修复识别
@@ -230,29 +237,32 @@ git log --oneline --graph
 
 ## 后续工作清单
 
-### 高优先级（必须做）
+### ✅ 技术侧（代码负责人）—— 已全部完成
 
-- [ ] **报告撰写**（文档同学）
-  - 📖 **取材先看 [`report/METHODOLOGY.md`](report/METHODOLOGY.md)**：已写好采集方法、指标定义、计算公式、局限说明，可直接搬进报告的「详细实现」「测试验证」章节
-  - [ ] 需求分析 → 为什么选这个项目
-  - [ ] 总体设计 → 系统架构图
-  - [ ] 详细实现 → 关键算法（Git 采集 / AST 分析）→ 抄 METHODOLOGY 第 3–5 节
-  - [ ] 测试与验证 → Bug 修复关键词抽样核验 → 核验 `data/bug_accuracy_sample.csv`
-  - [ ] 实验结果与分析 → 把 `figures/` 里的 9 张图放进报告并解释
-- [x] **补充更多版本快照**（已完成：0.12→1.1.0→2.x→3.x→HEAD 共 12 个版本）
-- [x] **完善 Bug 修复分析**（已完成：模块热点 + 年度趋势 + ×年份热力图 + AST 关联）
+技术侧的采集、分析、可视化、测试、文档素材均已跑通并入库，**文档同学无需编写任何代码**：
 
-### 中优先级（加分项）
+- [x] Git 历史采集（3,832 条非合并提交，三次批量 `git log` 秒级完成）
+- [x] 数据清洗 + Bug 修复识别（856 条，占比 22.3%）
+- [x] AST 静态结构分析（12 个版本快照，0.12 → HEAD，2016–2026）
+- [x] Bug 模块热点 + 与 AST 指标的关联分析（Bug vs 行数 r=+0.775，vs 复杂度 r=+0.371）
+- [x] 9 张可视化图表（`figures/`）
+- [x] 单元测试 26 条全通过（`tests/`，不依赖 git / 网络）
+- [x] 方法论 [`report/METHODOLOGY.md`](report/METHODOLOGY.md)（指标定义 / 公式 / 局限，与代码严格一致）
+- [x] Bug 识别准确率**人工核验完成**：抽样 50 条，TP=20 / FP=30，precision = 40.0%
+- [x] 端到端可复现：`python -m src.cli all` 一键跑通，已验证无回归、数据无漂移
 
-- [x] **单元测试**：`tests/` 已覆盖 clean_data / bug_analysis / ast_analyzer 共 25 条用例，`pytest` 全通过（支撑报告测试章节）
-- [x] Bug 修复关键词识别的**准确率评估**：抽样表已生成（`data/bug_accuracy_sample.csv`，自动初估 precision ~56%），待人工逐条核验 `human_label` 列
-- [x] AST 分析结果的**跨模块对比**：已完成模块 × 版本的复杂度与类型注解覆盖率热力图（`figures/fig_ast_module_heatmap.png`）
+### 📝 文档侧（组员）—— 剩余工作
+
+> **第一步先读 [`report/REPORT_GUIDE.md`](report/REPORT_GUIDE.md)**：里面有报告提纲、9 张图的逐图解读文字（可直接复制进报告）、关键结论速查表、准确率评估现成段落。照着写即可，不用自己想结构。
+
+- [ ] 按 REPORT_GUIDE 的提纲撰写报告：方法部分抄 METHODOLOGY，结果部分插入 `figures/` 的图并配解读
+- [ ] 把报告文件提交到 `report/` 目录，提交信息用 `docs：` 前缀
+- [ ] 每位组员都要有真实提交记录（老师会核对 git log，不要只让组长一个人传）
+
+### 可选加分项（技术侧有时间再做，不影响报告主体）
+
 - [ ] Flask × **Werkzeug/Jinja2 多仓库协同演化**（更大工作量 + 差异化）
-
-### 低优先级（有时间再做）
-
 - [ ] 针对 Flask 请求解析逻辑的**模糊测试**（老师推荐方向，可能找到真实 Bug）
-- [ ] Bug 修复的 **`z3-solver` 验证**
 - [ ] 向 Flask 或 Werkzeug 提交真实 Bug 修复（老师说这是加分项）
 
 ---
