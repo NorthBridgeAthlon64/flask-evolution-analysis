@@ -68,7 +68,40 @@
 > 这张表就是**别人拿不到的数据**——清晰呈现 Flask 类型注解化的三阶段轨迹：
 > 0.12–1.1.0 完全无注解 → 2.0 首次引入（85%）→ 3.x 全面类型化（99%+）。类数稳定在 46–48，说明架构骨架基本不变，演化主要体现在函数粒度的注解完善。
 
-### 5 张核心图表
+### Bug 修复模块热点（关联 AST 复杂度）
+
+**核心模块 Bug 修复热点 Top 8**（已归一化新老路径，仅统计 `src/flask/` 核心源码，排除 docs/tests）：
+
+| 模块 | Bug 修复次数 | HEAD 代码行 | HEAD 平均复杂度 |
+|---|---|---|---|
+| `app.py` | **141** | 1,280 | 3.82 |
+| `helpers.py` | 62 | 510 | 2.05 |
+| `cli.py` | 30 | 825 | 3.82 |
+| `blueprints.py` | 24 | 94 | 2.25 |
+| `ctx.py` | 21 | 393 | 2.04 |
+| `wrappers.py` | 15 | 174 | 2.08 |
+| `testing.py` | 13 | 231 | 2.50 |
+| `sessions.py` | 12 | 279 | 1.48 |
+
+`app.py` 是绝对的 Bug 热点（141 次，占核心源码 Bug 修复的 ~30%），远超第二名。
+
+**Bug 频率与代码结构指标的关联（Pearson 相关系数，19 个核心模块）：**
+
+| 关联对 | r 值 | 解读 |
+|---|---|---|
+| Bug 次数 vs 代码行数 | **+0.775** | 强正相关——模块越大，Bug 修复越多 |
+| Bug 次数 vs 函数数量 | +0.429 | 中等正相关 |
+| Bug 次数 vs 平均复杂度 | +0.371 | 弱正相关 |
+
+> **关键结论**：Flask 核心模块的 Bug 修复频率主要由**代码规模（行数）**驱动，而非单函数复杂度。
+> 也就是说「大模块容易出 Bug」更可能是代码量大的自然结果，而不是因为函数写得复杂。
+> 这是把 Git 提交分析与 AST 静态分析**串联起来**得到的差异化结论。
+
+**关键词识别准确率说明**：用 `fix/bug/regression` 等关键词识别 Bug 修复提交存在误判（如 "fix typo"、文档修复、CI 修复会被误判）。
+自动抽样 50 条初步估算 precision ≈ 56%，已生成 `data/bug_accuracy_sample.csv` 供人工核验（`human_label` 列填 TP/FP），
+报告的「测试与验证」章节需以人工核验后的数字为准。
+
+### 8 张核心图表
 
 已生成在 `figures/` 目录：
 
@@ -78,6 +111,9 @@
 | `fig_contributors.png` | Top 20 贡献者 + 贡献集中度曲线 |
 | `fig_file_hotspots.png` | 修改最频繁的文件 Top 15 |
 | `fig_bug_fix_trend.png` | 年度提交量 vs Bug 修复占比 |
+| `fig_bug_hotspots.png` | **核心模块 Bug 修复热点 Top 15** |
+| `fig_bug_module_yearly.png` | **核心模块 × 年份 Bug 修复热力图** |
+| `fig_bug_vs_complexity.png` | **Bug 频率 vs AST 复杂度/行数 关联散点图（核心差异化图）** |
 | `fig_ast_evolution.png` | **6 维 AST 指标随版本演化（核心图）** |
 
 ---
@@ -91,10 +127,11 @@ flask-evolution-analysis/
 │   ├── collect_git.py       # Git 历史采集（三次批量 log，秒级完成）
 │   ├── clean_data.py        # 数据清洗 + Bug 修复识别 + Pandas 导出
 │   ├── ast_analyzer.py      # AST 静态分析（自动兼容新旧 Flask 源码布局）
+│   ├── bug_analysis.py      # Bug 模块热点 + AST 复杂度关联分析
 │   ├── cli.py               # 一键入口：python -m src.cli all
-│   └── plot/charts.py       # 5 张论文级图表
+│   └── plot/charts.py       # 8 张论文级图表
 ├── data/                    # 分析输出（CSV + JSONL + JSON，已入库）
-├── figures/                 # 5 张已生成的 PNG 图表
+├── figures/                 # 8 张已生成的 PNG 图表
 ├── report/                  # 大作业报告目录（文档同学写这里）
 ├── requirements.txt
 └── README.md
@@ -136,7 +173,10 @@ python -m src.cli all
 python -m src.cli collect --repo flask-repo --output data/commits.jsonl
 
 # 单独跑 AST 分析（可换版本）
-python -m src.cli ast --repo flask-repo --tags 0.12,1.0,2.0.0,3.0.0,3.1.3,HEAD --output data/ast
+python -m src.cli ast --repo flask-repo --tags 0.12,1.0,1.1.0,2.0.0,2.1.0,2.2.0,2.3.0,3.0.0,3.0.1,3.1.0,3.1.3,HEAD --output data/ast
+
+# 单独跑 Bug 模块热点 + AST 关联分析（依赖 data/ 下已有 commits/ast 数据）
+python -m src.cli bug --input data --sample 50
 
 # 单独生成图表
 python -m src.cli plot --input data/ --output figures/

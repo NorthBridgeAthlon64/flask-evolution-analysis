@@ -8,6 +8,7 @@ python -m src.cli <command> [options]
   collect   Git 历史采集
   clean     数据清洗
   ast       AST 结构分析
+  bug       Bug 修复模块热点 + AST 关联分析
   plot      生成图表
 """
 
@@ -20,6 +21,7 @@ from pathlib import Path
 import src.collect_git as cg
 import src.clean_data as cd
 import src.ast_analyzer as aa
+import src.bug_analysis as ba
 from src.plot import charts
 
 
@@ -29,7 +31,7 @@ DEFAULT_TAGS = "0.12,1.0,1.1.0,2.0.0,2.1.0,2.2.0,2.3.0,3.0.0,3.0.1,3.1.0,3.1.3,H
 def cmd_all(args: argparse.Namespace) -> None:
     """一键流水线。"""
     print("=" * 60)
-    print("完整流水线：采集 → 清洗 → AST → 可视化")
+    print("完整流水线：采集 → 清洗 → AST → Bug分析 → 可视化")
     print("=" * 60)
 
     repo = args.repo
@@ -39,7 +41,7 @@ def cmd_all(args: argparse.Namespace) -> None:
     fig_dir.mkdir(exist_ok=True)
 
     # 1. 采集
-    print("\n[1/4] Git 历史采集")
+    print("\n[1/5] Git 历史采集")
     commits = cg.collect_commits(repo, include_merges=False)
     cg.write_jsonl(commits, data_dir / "commits.jsonl")
     tags = cg.collect_tags(repo)
@@ -50,14 +52,14 @@ def cmd_all(args: argparse.Namespace) -> None:
     print(f"  ✓ {len(commits)} 条提交, {len(tags)} 个 tag")
 
     # 2. 清洗
-    print("\n[2/4] 数据清洗")
+    print("\n[2/5] 数据清洗")
     records = cg.load_jsonl(data_dir / "commits.jsonl")
     commits_df, fc_df = cd.clean(records)
     cd.save(commits_df, fc_df, data_dir)
     print(f"  ✓ {len(commits_df)} 提交, {len(fc_df)} 文件变更")
 
     # 3. AST 分析
-    print("\n[3/4] AST 结构分析")
+    print("\n[3/5] AST 结构分析")
     refs = [t.strip() for t in args.tags.split(",")]
     snapshots = [aa.build_snapshot(repo, ref) for ref in refs]
     aa.snapshots_to_dataframe(snapshots).to_csv(
@@ -68,8 +70,16 @@ def cmd_all(args: argparse.Namespace) -> None:
     )
     print(f"  ✓ {len(snapshots)} 个版本快照")
 
-    # 4. 可视化
-    print("\n[4/4] 生成图表")
+    # 4. Bug 修复模块热点 + AST 关联
+    print("\n[4/5] Bug 修复模块热点分析")
+    result = ba.analyze(data_dir, 50)
+    if (data_dir / "ast_modules.csv").exists():
+        result["correlation"] = ba.analyze_correlation(data_dir)
+    ba.save(result, data_dir)
+    print(f"  ✓ 模块热点 + 关联分析完成")
+
+    # 5. 可视化
+    print("\n[5/5] 生成图表")
     paths = charts.generate_all(data_dir, fig_dir)
     for p in paths:
         print(f"  → {p}")
@@ -107,6 +117,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_ast.add_argument("--tags", default=DEFAULT_TAGS, help="逗号分隔的版本 refs")
     p_ast.add_argument("--output", required=True, help="输出前缀")
 
+    # bug
+    p_bug = sub.add_parser("bug", help="Bug 修复模块热点 + AST 关联分析")
+    p_bug.add_argument("--input", default="data", help="CSV 数据目录")
+    p_bug.add_argument("--sample", type=int, default=50, help="准确率抽样条数")
+
     # plot
     p_plot = sub.add_parser("plot", help="生成图表")
     p_plot.add_argument("--input", required=True, help="CSV 数据目录")
@@ -137,6 +152,12 @@ def main() -> None:
         aa.snapshots_to_summary(snapshots).to_csv(
             args.output + "_summary.csv", index=False, encoding="utf-8-sig"
         )
+    elif args.command == "bug":
+        result = ba.analyze(args.input, args.sample)
+        if (Path(args.input) / "ast_modules.csv").exists():
+            result["correlation"] = ba.analyze_correlation(args.input)
+        ba.save(result, args.input)
+        print(f"  ✓ Bug 模块热点 + 关联分析完成 → {args.input}/")
     elif args.command == "plot":
         charts.generate_all(args.input, args.output)
 

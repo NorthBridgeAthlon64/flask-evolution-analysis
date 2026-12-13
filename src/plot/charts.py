@@ -12,6 +12,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
+import numpy as np
 import pandas as pd
 
 
@@ -200,6 +201,106 @@ def fig_ast_evolution(summary: pd.DataFrame, out_dir: Path) -> str:
     return str(out)
 
 
+def fig_bug_module_hotspots(module_hotspots: pd.DataFrame, out_dir: Path) -> str:
+    """核心模块 Bug 修复次数 Top 15（水平条形图）。"""
+    df = module_hotspots.head(15).copy()
+    df = df.sort_values("bug_fix_count", ascending=True)  # 水平图从下往上
+
+    fig, ax = plt.subplots(figsize=(10, 6))
+    colors = ["#c0392b" if v >= 30 else "#e67e22" if v >= 15 else "#f39c12"
+              for v in df["bug_fix_count"]]
+    ax.barh(range(len(df)), df["bug_fix_count"], color=colors)
+    ax.set_yticks(range(len(df)))
+    ax.set_yticklabels(df["module"], fontsize=10)
+    ax.set_xlabel("Bug 修复涉及次数")
+    ax.set_title("Flask 核心模块 Bug 修复热点 Top 15")
+    # 标注数值
+    for i, v in enumerate(df["bug_fix_count"]):
+        ax.text(v + 1, i, str(int(v)), va="center", fontsize=9)
+    ax.set_xlim(0, df["bug_fix_count"].max() * 1.15)
+    plt.tight_layout()
+
+    out = out_dir / "fig_bug_hotspots.png"
+    fig.savefig(out, dpi=150)
+    plt.close(fig)
+    return str(out)
+
+
+def fig_bug_module_yearly_heatmap(heatmap_df: pd.DataFrame, out_dir: Path) -> str:
+    """核心模块 × 年份 Bug 修复次数热力图。"""
+    df = heatmap_df.copy()
+    df = df.set_index(df.columns[0])  # module 列设为索引
+    # 按总次数排序（热门模块在上）
+    df = df.loc[df.sum(axis=1).sort_values(ascending=False).index]
+
+    fig, ax = plt.subplots(figsize=(12, max(4, len(df) * 0.5)))
+    im = ax.imshow(df.values, aspect="auto", cmap="YlOrRd")
+    ax.set_xticks(range(len(df.columns)))
+    ax.set_xticklabels(df.columns, rotation=45, ha="right")
+    ax.set_yticks(range(len(df.index)))
+    ax.set_yticklabels(df.index, fontsize=10)
+    ax.set_title("Flask 核心模块 × 年份 Bug 修复次数热力图")
+    # 标注格子数值
+    for i in range(len(df.index)):
+        for j in range(len(df.columns)):
+            val = int(df.values[i, j])
+            color = "white" if val > df.values.max() * 0.6 else "black"
+            ax.text(j, i, str(val) if val > 0 else "", ha="center", va="center",
+                    fontsize=8, color=color)
+    fig.colorbar(im, ax=ax, label="Bug 修复次数")
+    plt.tight_layout()
+
+    out = out_dir / "fig_bug_module_yearly.png"
+    fig.savefig(out, dpi=150)
+    plt.close(fig)
+    return str(out)
+
+
+def fig_bug_vs_complexity(corr_df: pd.DataFrame, out_dir: Path) -> str:
+    """Bug 修复次数 vs AST 平均复杂度 散点图（含标注与回归线）。"""
+    df = corr_df.copy()
+    df = df.sort_values("bug_fix_count", ascending=False)
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 5))
+
+    # 左：Bug次数 vs 平均复杂度
+    ax1.scatter(df["avg_complexity"], df["bug_fix_count"],
+                s=df["line_count"] / 5, alpha=0.6, color="#8e44ad", edgecolors="white")
+    # 回归线
+    z = np.polyfit(df["avg_complexity"], df["bug_fix_count"], 1)
+    xline = np.linspace(df["avg_complexity"].min(), df["avg_complexity"].max(), 50)
+    ax1.plot(xline, np.polyval(z, xline), "r--", lw=1, alpha=0.7)
+    r = df["corr_bug_complexity"].iloc[0]
+    ax1.set_title(f"Bug 修复次数 vs 平均复杂度 (r={r:+.2f})")
+    ax1.set_xlabel("平均圈复杂度")
+    ax1.set_ylabel("Bug 修复次数")
+    for _, row in df.head(6).iterrows():
+        ax1.annotate(row["module"], (row["avg_complexity"], row["bug_fix_count"]),
+                     textcoords="offset points", xytext=(5, 5), fontsize=8)
+
+    # 右：Bug次数 vs 代码行数
+    ax2.scatter(df["line_count"], df["bug_fix_count"],
+                s=df["total_functions"] * 8, alpha=0.6, color="#16a085", edgecolors="white")
+    z2 = np.polyfit(df["line_count"], df["bug_fix_count"], 1)
+    xline2 = np.linspace(df["line_count"].min(), df["line_count"].max(), 50)
+    ax2.plot(xline2, np.polyval(z2, xline2), "r--", lw=1, alpha=0.7)
+    r2 = df["corr_bug_lines"].iloc[0]
+    ax2.set_title(f"Bug 修复次数 vs 代码行数 (r={r2:+.2f})")
+    ax2.set_xlabel("代码行数")
+    ax2.set_ylabel("Bug 修复次数")
+    for _, row in df.head(6).iterrows():
+        ax2.annotate(row["module"], (row["line_count"], row["bug_fix_count"]),
+                     textcoords="offset points", xytext=(5, 5), fontsize=8)
+
+    fig.suptitle("Flask 核心模块：Bug 修复频率与代码结构指标的关联", fontsize=13)
+    plt.tight_layout()
+
+    out = out_dir / "fig_bug_vs_complexity.png"
+    fig.savefig(out, dpi=150)
+    plt.close(fig)
+    return str(out)
+
+
 def generate_all(data_dir: str | Path, out_dir: str | Path) -> list[str]:
     """一键生成所有图表，返回输出路径列表。"""
     data_dir = Path(data_dir).resolve()
@@ -221,6 +322,20 @@ def generate_all(data_dir: str | Path, out_dir: str | Path) -> list[str]:
     paths.append(fig_bug_fix_trend(commits, out_dir))
     print("[plot] AST 结构演化 ...")
     paths.append(fig_ast_evolution(ast_summary, out_dir))
+
+    # Bug 模块热点（若已运行 bug_analysis）
+    bug_module_csv = data_dir / "bug_hotspots_module.csv"
+    if bug_module_csv.exists():
+        print("[plot] Bug 模块热点 ...")
+        paths.append(fig_bug_module_hotspots(pd.read_csv(bug_module_csv), out_dir))
+    heatmap_csv = data_dir / "bug_module_yearly_heatmap.csv"
+    if heatmap_csv.exists():
+        print("[plot] Bug 模块×年份热力图 ...")
+        paths.append(fig_bug_module_yearly_heatmap(pd.read_csv(heatmap_csv), out_dir))
+    corr_csv = data_dir / "bug_vs_complexity.csv"
+    if corr_csv.exists():
+        print("[plot] Bug频率 vs AST复杂度 关联散点图 ...")
+        paths.append(fig_bug_vs_complexity(pd.read_csv(corr_csv), out_dir))
 
     print(f"[plot] 共生成 {len(paths)} 张图表 → {out_dir}/")
     return paths
