@@ -92,6 +92,10 @@ def clean(records: list[dict]) -> tuple[pd.DataFrame, pd.DataFrame]:
     commits_df: 每行一条提交
     file_changes_df: 每行一个文件变更（explode 后的长表）
     """
+    # 空输入直接返回空表，避免 sort_values 缺列报错
+    if not records:
+        return pd.DataFrame(), pd.DataFrame()
+
     author_map = normalize_authors(records)
 
     # ---- 提交级 ----

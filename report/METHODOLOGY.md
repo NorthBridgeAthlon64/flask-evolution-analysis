@@ -229,3 +229,23 @@ Flask 的源码布局在演化中发生过变化，必须归一化才能跨版�
 3. **圈复杂度为近似值**：未计入布尔运算分支，绝对值与标准工具有差异，但跨版本比较自洽；
 4. **关联分析基于 HEAD 版本的代码结构**：历史 Bug 频率与当前复杂度对比，存在时间错配（早期 Bug 对应的模块结构可能已变化），结论应表述为「当前规模大的模块历史上 Bug 修复也多」，而非因果；
 5. **仅分析 Flask 单项目**：结论是否适用于其他项目需进一步验证。
+
+---
+
+## 11. 单元测试（报告「测试」章节可写）
+
+测试位于 `tests/`，使用 `pytest`，不依赖 Git 仓库或网络，运行命令：
+
+```bash
+python -m pytest tests/ -v
+```
+
+| 测试文件 | 用例数 | 覆盖的功能点 |
+|---|---|---|
+| `tests/test_clean_data.py` | 8 | `detect_bug_fix` 的真阳性/排除词/无关提交边界；`normalize_authors` 选最高频 name、email 小写化；`clean()` 输出列结构、日期升序、Bug 标志、空输入处理 |
+| `tests/test_bug_analysis.py` | 9 | `normalize_module` 新老布局合并、`flask.py`→`app.py`、排除 tests/docs/非 .py、Windows 反斜杠；`is_likely_false_positive` 对 typo/doc/CI 的标记；`analyze_correlation` 用临时 CSV 验证 Pearson r 计算与模块过滤逻辑 |
+| `tests/test_ast_analyzer.py` | 7 | `count_code_lines` 排除空行/注释；`analyze_source` 的类/方法/模块函数解析、返回值与参数注解计数、`async def` 识别、圈复杂度近似（无分支=1、含 if/for=2）、私有函数判定 |
+
+**测试中发现并修复的缺陷**：`clean_data.clean([])` 在空输入时因 `sort_values("author_date")` 缺列而抛 `KeyError`，已增加空输入早返回保护，验证用例 `test_clean_empty_input` 覆盖。
+
+当前共 **24 条用例全部通过**。

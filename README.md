@@ -182,6 +182,22 @@ python -m src.cli bug --input data --sample 50
 python -m src.cli plot --input data/ --output figures/
 ```
 
+### 3.5 运行单元测试
+
+```bash
+python -m pytest tests/ -v
+```
+
+`tests/` 目录覆盖三个核心模块（不依赖 Git / 网络）：
+
+| 测试文件 | 覆盖内容 |
+|---|---|
+| `test_clean_data.py` | Bug 判定规则、作者别名归一化、`clean()` 输出结构与空输入边界 |
+| `test_bug_analysis.py` | 路径归一化、疑似误判标记、Bug-AST 关联计算（临时 CSV 验证） |
+| `test_ast_analyzer.py` | 代码行统计、类/函数/异步/注解解析、圈复杂度近似 |
+
+> 写测试时还抓到并修复了一个真实 bug：`clean([])` 空输入会 `KeyError: 'author_date'`，已加空输入保护。
+
 ### 4. 查看提交历史（了解项目怎么一步步做出来的）
 
 ```bash
@@ -227,6 +243,7 @@ git log --oneline --graph
 
 ### 中优先级（加分项）
 
+- [x] **单元测试**：`tests/` 已覆盖 clean_data / bug_analysis / ast_analyzer 共 24 条用例，`pytest` 全通过（支撑报告测试章节）
 - [x] Bug 修复关键词识别的**准确率评估**：抽样表已生成（`data/bug_accuracy_sample.csv`，自动初估 precision ~56%），待人工逐条核验 `human_label` 列
 - [ ] AST 分析结果的**跨模块对比**：数据已备（`data/ast_modules.csv` 含每个模块的指标），待做模块复杂度热力图
 - [ ] Flask × **Werkzeug/Jinja2 多仓库协同演化**（更大工作量 + 差异化）
