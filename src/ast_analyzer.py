@@ -199,6 +199,67 @@ def count_code_lines(source: str) -> int:
     return count
 
 
+# 默认分析的版本顺序（按时间）
+VERSION_ORDER = [
+    "0.12", "1.0", "1.1.0", "2.0.0", "2.1.0", "2.2.0",
+    "2.3.0", "3.0.0", "3.0.1", "3.1.0", "3.1.3", "HEAD",
+]
+
+
+def _normalize_module_name(name: str) -> str:
+    """把 src/flask/app.py / flask/app.py 归一为 app.py。"""
+    p = str(name).replace("\\", "/")
+    for pre in ["src/flask/", "flask/"]:
+        if p.startswith(pre):
+            return p[len(pre):]
+    return p
+
+
+def modules_to_pivot(
+    ast_modules_df,
+    metric: str = "avg_complexity",
+    min_versions: int = 11,
+    min_non_null: int = 6,
+    version_order: list[str] | None = None,
+):
+    """
+    把模块级 AST 数据转成 模块×版本 的透视表，供热力图使用。
+
+    过滤规则：
+      1. 模块需在 >= min_versions 个版本的记录中出现；
+      2. 仅保留有函数（total_functions > 0）的行；
+      3. 透视后行内非空值数需 >= min_non_null，去掉极端稀疏的模块（如 signals.py）。
+    行按 HEAD 版本的 metric 降序排列，列按 version_order 排列。
+    """
+    import pandas as pd
+
+    if version_order is None:
+        version_order = VERSION_ORDER
+
+    df = ast_modules_df.copy()
+    df["module"] = df["name"].apply(_normalize_module_name)
+
+    # 只保留跨大部分版本存在、且有函数的模块
+    presence = df.groupby("module")["version"].nunique()
+    keep_modules = presence[presence >= min_versions].index
+    df = df[df["module"].isin(keep_modules) & (df["total_functions"] > 0)]
+
+    pivot = df.pivot_table(index="module", columns="version", values=metric)
+
+    # 去掉极端稀疏的行（非空值不足 min_non_null 个）
+    pivot = pivot[pivot.notna().sum(axis=1) >= min_non_null]
+
+    # 行：按 HEAD 的 metric 降序
+    if "HEAD" in pivot.columns:
+        order = pivot["HEAD"].sort_values(ascending=False).index
+        pivot = pivot.loc[order]
+
+    # 列：按时间顺序，只保留数据中存在的版本
+    cols = [v for v in version_order if v in pivot.columns]
+    pivot = pivot[cols]
+    return pivot
+
+
 # ---------------------------------------------------------------------------
 # Git + 快照构建
 # ---------------------------------------------------------------------------

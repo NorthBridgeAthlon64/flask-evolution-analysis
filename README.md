@@ -101,7 +101,7 @@
 自动抽样 50 条初步估算 precision ≈ 56%，已生成 `data/bug_accuracy_sample.csv` 供人工核验（`human_label` 列填 TP/FP），
 报告的「测试与验证」章节需以人工核验后的数字为准。
 
-### 8 张核心图表
+### 9 张核心图表
 
 已生成在 `figures/` 目录：
 
@@ -115,6 +115,7 @@
 | `fig_bug_module_yearly.png` | **核心模块 × 年份 Bug 修复热力图** |
 | `fig_bug_vs_complexity.png` | **Bug 频率 vs AST 复杂度/行数 关联散点图（核心差异化图）** |
 | `fig_ast_evolution.png` | **6 维 AST 指标随版本演化（核心图）** |
+| `fig_ast_module_heatmap.png` | **跨模块 × 版本的复杂度与类型注解覆盖率热力图** |
 
 ---
 
@@ -129,9 +130,9 @@ flask-evolution-analysis/
 │   ├── ast_analyzer.py      # AST 静态分析（自动兼容新旧 Flask 源码布局）
 │   ├── bug_analysis.py      # Bug 模块热点 + AST 复杂度关联分析
 │   ├── cli.py               # 一键入口：python -m src.cli all
-│   └── plot/charts.py       # 8 张论文级图表
+│   └── plot/charts.py       # 9 张论文级图表
 ├── data/                    # 分析输出（CSV + JSONL + JSON，已入库）
-├── figures/                 # 8 张已生成的 PNG 图表
+├── figures/                 # 9 张已生成的 PNG 图表
 ├── report/                  # 大作业报告目录（文档同学写这里）
 ├── requirements.txt
 └── README.md
@@ -237,15 +238,15 @@ git log --oneline --graph
   - [ ] 总体设计 → 系统架构图
   - [ ] 详细实现 → 关键算法（Git 采集 / AST 分析）→ 抄 METHODOLOGY 第 3–5 节
   - [ ] 测试与验证 → Bug 修复关键词抽样核验 → 核验 `data/bug_accuracy_sample.csv`
-  - [ ] 实验结果与分析 → 把 `figures/` 里的 8 张图放进报告并解释
+  - [ ] 实验结果与分析 → 把 `figures/` 里的 9 张图放进报告并解释
 - [x] **补充更多版本快照**（已完成：0.12→1.1.0→2.x→3.x→HEAD 共 12 个版本）
 - [x] **完善 Bug 修复分析**（已完成：模块热点 + 年度趋势 + ×年份热力图 + AST 关联）
 
 ### 中优先级（加分项）
 
-- [x] **单元测试**：`tests/` 已覆盖 clean_data / bug_analysis / ast_analyzer 共 24 条用例，`pytest` 全通过（支撑报告测试章节）
+- [x] **单元测试**：`tests/` 已覆盖 clean_data / bug_analysis / ast_analyzer 共 25 条用例，`pytest` 全通过（支撑报告测试章节）
 - [x] Bug 修复关键词识别的**准确率评估**：抽样表已生成（`data/bug_accuracy_sample.csv`，自动初估 precision ~56%），待人工逐条核验 `human_label` 列
-- [ ] AST 分析结果的**跨模块对比**：数据已备（`data/ast_modules.csv` 含每个模块的指标），待做模块复杂度热力图
+- [x] AST 分析结果的**跨模块对比**：已完成模块 × 版本的复杂度与类型注解覆盖率热力图（`figures/fig_ast_module_heatmap.png`）
 - [ ] Flask × **Werkzeug/Jinja2 多仓库协同演化**（更大工作量 + 差异化）
 
 ### 低优先级（有时间再做）

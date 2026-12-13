@@ -244,8 +244,8 @@ python -m pytest tests/ -v
 |---|---|---|
 | `tests/test_clean_data.py` | 8 | `detect_bug_fix` 的真阳性/排除词/无关提交边界；`normalize_authors` 选最高频 name、email 小写化；`clean()` 输出列结构、日期升序、Bug 标志、空输入处理 |
 | `tests/test_bug_analysis.py` | 9 | `normalize_module` 新老布局合并、`flask.py`→`app.py`、排除 tests/docs/非 .py、Windows 反斜杠；`is_likely_false_positive` 对 typo/doc/CI 的标记；`analyze_correlation` 用临时 CSV 验证 Pearson r 计算与模块过滤逻辑 |
-| `tests/test_ast_analyzer.py` | 7 | `count_code_lines` 排除空行/注释；`analyze_source` 的类/方法/模块函数解析、返回值与参数注解计数、`async def` 识别、圈复杂度近似（无分支=1、含 if/for=2）、私有函数判定 |
+| `tests/test_ast_analyzer.py` | 8 | `count_code_lines` 排除空行/注释；`analyze_source` 的类/方法/模块函数解析、返回值与参数注解计数、`async def` 识别、圈复杂度近似（无分支=1、含 if/for=2）、私有函数判定；`modules_to_pivot` 的模块名归一化（`src/flask/` 与 `flask/` 前缀合并）、无函数/稀疏模块过滤、按 HEAD 降序与按版本顺序排列 |
 
 **测试中发现并修复的缺陷**：`clean_data.clean([])` 在空输入时因 `sort_values("author_date")` 缺列而抛 `KeyError`，已增加空输入早返回保护，验证用例 `test_clean_empty_input` 覆盖。
 
-当前共 **24 条用例全部通过**。
+当前共 **25 条用例全部通过**。

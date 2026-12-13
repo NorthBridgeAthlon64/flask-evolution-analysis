@@ -15,6 +15,8 @@ import matplotlib.dates as mdates
 import numpy as np
 import pandas as pd
 
+from src.ast_analyzer import modules_to_pivot
+
 
 # 中文显示（Windows）
 plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei", "DejaVu Sans"]
@@ -301,6 +303,62 @@ def fig_bug_vs_complexity(corr_df: pd.DataFrame, out_dir: Path) -> str:
     return str(out)
 
 
+def fig_ast_module_heatmap(ast_modules_df: pd.DataFrame, out_dir: Path) -> str:
+    """跨模块 AST 指标热力图：左=平均复杂度，右=返回值类型注解覆盖率。"""
+    pivot_c = modules_to_pivot(ast_modules_df, metric="avg_complexity")
+    pivot_a = modules_to_pivot(ast_modules_df, metric="return_annotation_ratio")
+    # 两个子图用同一行顺序（按 HEAD 复杂度降序），便于横向对比
+    row_order = pivot_c.index.tolist()
+    pivot_a = pivot_a.reindex(row_order)
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16, max(5, len(row_order) * 0.55)),
+                                    gridspec_kw={"width_ratios": [1, 1.25]})
+
+    # ---- 左：平均复杂度 ----
+    cmap1 = plt.cm.YlOrRd.copy()
+    cmap1.set_bad(color="#eeeeee")  # 缺失值浅灰
+    data_c = pivot_c.values
+    im1 = ax1.imshow(data_c, aspect="auto", cmap=cmap1, vmin=0, vmax=5)
+    ax1.set_xticks(range(len(pivot_c.columns)))
+    ax1.set_xticklabels(pivot_c.columns, rotation=45, ha="right")
+    ax1.set_yticks(range(len(row_order)))
+    ax1.set_yticklabels(row_order, fontsize=10)
+    ax1.set_title("平均圈复杂度（模块 × 版本）")
+    for i in range(data_c.shape[0]):
+        for j in range(data_c.shape[1]):
+            v = data_c[i, j]
+            if not np.isnan(v):
+                color = "white" if v > 3.2 else "black"
+                ax1.text(j, i, f"{v:.1f}", ha="center", va="center", fontsize=8, color=color)
+    fig.colorbar(im1, ax=ax1, shrink=0.8, label="平均复杂度")
+
+    # ---- 右：返回值类型注解覆盖率 ----
+    cmap2 = plt.cm.YlGn.copy()
+    cmap2.set_bad(color="#eeeeee")
+    data_a = pivot_a.values
+    im2 = ax2.imshow(data_a, aspect="auto", cmap=cmap2, vmin=0, vmax=1)
+    ax2.set_xticks(range(len(pivot_a.columns)))
+    ax2.set_xticklabels(pivot_a.columns, rotation=45, ha="right")
+    ax2.set_yticks(range(len(row_order)))
+    ax2.set_yticklabels(row_order, fontsize=10)
+    ax2.set_title("返回值类型注解覆盖率（模块 × 版本）")
+    for i in range(data_a.shape[0]):
+        for j in range(data_a.shape[1]):
+            v = data_a[i, j]
+            if not np.isnan(v):
+                color = "white" if v > 0.55 else "black"
+                ax2.text(j, i, f"{v*100:.0f}%", ha="center", va="center", fontsize=8, color=color)
+    fig.colorbar(im2, ax=ax2, shrink=0.8, label="注解覆盖率")
+
+    fig.suptitle("Flask 核心模块 AST 指标跨版本演化热力图", fontsize=14, y=1.01)
+    plt.tight_layout()
+
+    out = out_dir / "fig_ast_module_heatmap.png"
+    fig.savefig(out, dpi=150, bbox_inches="tight")
+    plt.close(fig)
+    return str(out)
+
+
 def generate_all(data_dir: str | Path, out_dir: str | Path) -> list[str]:
     """一键生成所有图表，返回输出路径列表。"""
     data_dir = Path(data_dir).resolve()
@@ -322,6 +380,12 @@ def generate_all(data_dir: str | Path, out_dir: str | Path) -> list[str]:
     paths.append(fig_bug_fix_trend(commits, out_dir))
     print("[plot] AST 结构演化 ...")
     paths.append(fig_ast_evolution(ast_summary, out_dir))
+
+    # 跨模块 AST 热力图（依赖模块级数据）
+    ast_modules_csv = data_dir / "ast_modules.csv"
+    if ast_modules_csv.exists():
+        print("[plot] 跨模块 AST 热力图 ...")
+        paths.append(fig_ast_module_heatmap(pd.read_csv(ast_modules_csv), out_dir))
 
     # Bug 模块热点（若已运行 bug_analysis）
     bug_module_csv = data_dir / "bug_hotspots_module.csv"
