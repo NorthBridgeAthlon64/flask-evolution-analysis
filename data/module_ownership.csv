@@ -1,0 +1,35 @@
+﻿module,total_commits,top_contributor,top_commits,top_share_pct,n_contributors
+app.py,598,Armin Ronacher,226,37.8,136
+helpers.py,294,David Lord,80,27.2,84
+cli.py,185,David Lord,73,39.5,59
+__init__.py,157,David Lord,81,51.6,19
+ctx.py,114,Armin Ronacher,40,35.1,28
+blueprints.py,114,David Lord,40,35.1,40
+wrappers.py,103,David Lord,28,27.2,33
+sessions.py,93,David Lord,40,43.0,30
+testing.py,87,David Lord,43,49.4,25
+config.py,67,David Lord,19,28.4,25
+templating.py,61,Armin Ronacher,22,36.1,18
+views.py,47,David Lord,18,38.3,23
+scaffold.py,47,David Lord,24,51.1,16
+json.py,41,Armin Ronacher,12,29.3,22
+debughelpers.py,38,David Lord,16,42.1,10
+json/__init__.py,37,David Lord,25,67.6,12
+globals.py,30,David Lord,14,46.7,9
+signals.py,29,David Lord,9,31.0,11
+_compat.py,29,David Lord,7,24.1,16
+logging.py,28,David Lord,12,42.9,10
+typing.py,26,David Lord,10,38.5,11
+module.py,23,Armin Ronacher,15,65.2,8
+sansio/app.py,21,David Lord,13,61.9,6
+json/tag.py,21,David Lord,17,81.0,4
+json/provider.py,12,David Lord,11,91.7,2
+__main__.py,11,David Lord,6,54.5,5
+ext/__init__.py,11,Armin Ronacher,8,72.7,4
+exthook.py,10,Thomas Waldmann,2,20.0,9
+sansio/scaffold.py,9,David Lord,5,55.6,3
+session.py,8,Armin Ronacher,5,62.5,3
+sansio/blueprints.py,6,pgjones,3,50.0,3
+run.py,5,Armin Ronacher,4,80.0,2
+exceptions.py,3,Armin Ronacher,2,66.7,2
+conf.py,2,Justin Quick,2,100.0,1

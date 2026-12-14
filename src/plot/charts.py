@@ -359,6 +359,70 @@ def fig_ast_module_heatmap(ast_modules_df: pd.DataFrame, out_dir: Path) -> str:
     return str(out)
 
 
+def fig_contributor_module_network(edges: pd.DataFrame, ownership: pd.DataFrame,
+                                    out_dir: Path) -> str:
+    """贡献者-模块归属网络：左=贡献者×模块邻接热力图（谁维护什么），
+    右=各模块归属集中度（Top1 贡献者占比，反映 bus factor）。"""
+    # 从边权长表重建 Top-N 邻接矩阵（行/列均按总提交降序）
+    author_totals = edges.groupby("author_name")["commits"].sum().sort_values(ascending=False)
+    module_totals = edges.groupby("module")["commits"].sum().sort_values(ascending=False)
+    top_a = author_totals.head(10).index.tolist()
+    top_m = module_totals.head(12).index.tolist()
+    pivot = edges.pivot_table(
+        index="author_name", columns="module", values="commits", fill_value=0)
+    pivot = pivot.reindex(index=top_a, columns=top_m).fillna(0).astype(int)
+
+    fig, (ax1, ax2) = plt.subplots(
+        1, 2, figsize=(16, max(5, len(top_a) * 0.62)),
+        gridspec_kw={"width_ratios": [1.35, 1]})
+
+    # ---- 左：贡献者 × 模块 邻接热力图 ----
+    cmap = plt.cm.YlOrRd.copy()
+    cmap.set_bad(color="#eeeeee")
+    data = pivot.values
+    im = ax1.imshow(data, aspect="auto", cmap=cmap)
+    ax1.set_xticks(range(len(top_m)))
+    ax1.set_xticklabels(top_m, rotation=45, ha="right")
+    ax1.set_yticks(range(len(top_a)))
+    ax1.set_yticklabels(top_a, fontsize=10)
+    ax1.set_title("贡献者 × 核心模块 提交邻接热力图")
+    vmax = data.max()
+    for i in range(data.shape[0]):
+        for j in range(data.shape[1]):
+            v = int(data[i, j])
+            if v > 0:
+                color = "white" if v > vmax * 0.45 else "black"
+                ax1.text(j, i, str(v), ha="center", va="center", fontsize=8, color=color)
+    fig.colorbar(im, ax=ax1, shrink=0.8, label="共同提交数")
+
+    # ---- 右：模块归属集中度（Top1 贡献者占比）----
+    own = ownership.head(12).copy()
+    own = own.sort_values("top_share_pct", ascending=True)  # 水平条形从下往上
+    colors = ["#c0392b" if v >= 50 else "#e67e22" if v >= 35 else "#27ae60"
+              for v in own["top_share_pct"]]
+    ax2.barh(range(len(own)), own["top_share_pct"], color=colors)
+    ax2.set_yticks(range(len(own)))
+    ax2.set_yticklabels(own["module"], fontsize=10)
+    ax2.set_xlabel("Top1 贡献者占比 (%)")
+    ax2.set_title("核心模块归属集中度（bus factor 风险）")
+    ax2.set_xlim(0, max(own["top_share_pct"].max() * 1.25, 65))
+    ax2.axvline(50, color="#c0392b", ls=":", lw=1, label="50% 单人主导线")
+    ax2.legend(loc="lower right", fontsize=8)
+    # 在条末端标注 Top1 贡献者名 + 数值
+    for i, (_, r) in enumerate(own.iterrows()):
+        ax2.text(r["top_share_pct"] + 1, i,
+                 f"{r['top_contributor']} {r['top_share_pct']:.0f}%",
+                 va="center", fontsize=8)
+
+    fig.suptitle("Flask 核心模块的维护结构：贡献者归属网络", fontsize=14, y=1.01)
+    plt.tight_layout()
+
+    out = out_dir / "fig_contributor_module.png"
+    fig.savefig(out, dpi=150, bbox_inches="tight")
+    plt.close(fig)
+    return str(out)
+
+
 def generate_all(data_dir: str | Path, out_dir: str | Path) -> list[str]:
     """一键生成所有图表，返回输出路径列表。"""
     data_dir = Path(data_dir).resolve()
@@ -400,6 +464,14 @@ def generate_all(data_dir: str | Path, out_dir: str | Path) -> list[str]:
     if corr_csv.exists():
         print("[plot] Bug频率 vs AST复杂度 关联散点图 ...")
         paths.append(fig_bug_vs_complexity(pd.read_csv(corr_csv), out_dir))
+
+    # 贡献者-模块归属网络（依赖 contributor_analysis 输出）
+    cm_csv = data_dir / "contributor_module.csv"
+    own_csv = data_dir / "module_ownership.csv"
+    if cm_csv.exists() and own_csv.exists():
+        print("[plot] 贡献者-模块归属网络 ...")
+        paths.append(fig_contributor_module_network(
+            pd.read_csv(cm_csv), pd.read_csv(own_csv), out_dir))
 
     print(f"[plot] 共生成 {len(paths)} 张图表 → {out_dir}/")
     return paths

@@ -34,6 +34,7 @@
 | 统计 `flask/app.py` 修改了多少次 | 用 `ast` 挖 Flask 核心模块在不同版本的 **代码结构变化**（类型注解覆盖率、函数复杂度、异步化） |
 | 用 `fix` 关键词识别 Bug 修复 | 关键词识别 + 抽样核验 + Bug 修复文件热点定位 |
 | 只跑一次分析 | 可复现的 **命令行工具链**，别人拿到就能一键跑 |
+| 统计谁提交得多（贡献者排名） | 量化 **贡献者×模块归属网络**，揭示维护者代际交接（Armin→David）与单人主导模块的 bus factor 风险 |
 
 ---
 
@@ -101,7 +102,7 @@
 已完成人工核验：随机抽样 50 条（`random_state=42`，可复现），标注 TP=20、FP=30，**precision = 40.0%**（汇总见 `data/bug_accuracy_summary.csv`，逐条理由见 `data/bug_accuracy_sample.csv` 的 `note` 列）。
 误判主要来自 typo/文档/CI/格式化；报告中 Bug 相关数值为**上界估计**，但模块相对排名与相关性结论稳健。
 
-### 9 张核心图表
+### 10 张核心图表
 
 已生成在 `figures/` 目录：
 
@@ -116,6 +117,7 @@
 | `fig_bug_vs_complexity.png` | **Bug 频率 vs AST 复杂度/行数 关联散点图（核心差异化图）** |
 | `fig_ast_evolution.png` | **6 维 AST 指标随版本演化（核心图）** |
 | `fig_ast_module_heatmap.png` | **跨模块 × 版本的复杂度与类型注解覆盖率热力图** |
+| `fig_contributor_module.png` | **贡献者 × 模块归属网络 + 模块归属集中度（维护结构 / bus factor）** |
 
 ---
 
@@ -129,10 +131,11 @@ flask-evolution-analysis/
 │   ├── clean_data.py        # 数据清洗 + Bug 修复识别 + Pandas 导出
 │   ├── ast_analyzer.py      # AST 静态分析（自动兼容新旧 Flask 源码布局）
 │   ├── bug_analysis.py      # Bug 模块热点 + AST 复杂度关联分析
+│   ├── contributor_analysis.py  # 贡献者×模块归属网络 + 模块归属集中度
 │   ├── cli.py               # 一键入口：python -m src.cli all
-│   └── plot/charts.py       # 9 张论文级图表
+│   └── plot/charts.py       # 10 张论文级图表
 ├── data/                    # 分析输出（CSV + JSONL + JSON，已入库）
-├── figures/                 # 9 张已生成的 PNG 图表
+├── figures/                 # 10 张已生成的 PNG 图表
 ├── report/                  # 大作业报告目录（文档同学写这里）
 ├── requirements.txt
 └── README.md
@@ -245,15 +248,15 @@ git log --oneline --graph
 - [x] 数据清洗 + Bug 修复识别（856 条，占比 22.3%）
 - [x] AST 静态结构分析（12 个版本快照，0.12 → HEAD，2016–2026）
 - [x] Bug 模块热点 + 与 AST 指标的关联分析（Bug vs 行数 r=+0.775，vs 复杂度 r=+0.371）
-- [x] 9 张可视化图表（`figures/`）
-- [x] 单元测试 26 条全通过（`tests/`，不依赖 git / 网络）
+- [x] 10 张可视化图表（`figures/`）
+- [x] 单元测试 27 条全通过（`tests/`，不依赖 git / 网络）
 - [x] 方法论 [`report/METHODOLOGY.md`](report/METHODOLOGY.md)（指标定义 / 公式 / 局限，与代码严格一致）
 - [x] Bug 识别准确率**人工核验完成**：抽样 50 条，TP=20 / FP=30，precision = 40.0%
 - [x] 端到端可复现：`python -m src.cli all` 一键跑通，已验证无回归、数据无漂移
 
 ### 📝 文档侧（组员）—— 剩余工作
 
-> **第一步先读 [`report/REPORT_GUIDE.md`](report/REPORT_GUIDE.md)**：里面有报告提纲、9 张图的逐图解读文字（可直接复制进报告）、关键结论速查表、准确率评估现成段落。照着写即可，不用自己想结构。
+> **第一步先读 [`report/REPORT_GUIDE.md`](report/REPORT_GUIDE.md)**：里面有报告提纲、10 张图的逐图解读文字（可直接复制进报告）、关键结论速查表、准确率评估现成段落。照着写即可，不用自己想结构。
 
 - [ ] 按 REPORT_GUIDE 的提纲撰写报告：方法部分抄 METHODOLOGY，结果部分插入 `figures/` 的图并配解读
 - [ ] 把报告文件提交到 `report/` 目录，提交信息用 `docs：` 前缀
