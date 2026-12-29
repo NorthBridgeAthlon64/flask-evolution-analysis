@@ -1,0 +1,221 @@
+\documentclass[12pt,a4paper]{ctexart}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\title{基于 Git 历史与 AST 静态分析的 Flask 框架演化分析}
+\author{王琪瑶}
+\date{}
+\begin{document}
+\maketitle
+\section*{摘要}
+
+本项目以 Python 轻量级 Web 框架 Flask 为研究对象，对其2010年至2026年的完整提交历史与12个版本快照进行系统的演化分析。围绕开发活动演化、贡献者结构、修改与 Bug 修复热点、代码结构演化四个研究问题，构建了覆盖数据采集、数据清洗、AST 静态分析、Bug 模块热点分析、贡献者-模块归属分析与可视化六个阶段的可复现分析流水线。主要发现包括：Flask 返回值类型注解覆盖率呈三阶段跳跃，从0.0\%经85.7\%升至99.2\%，而类数十年稳定在46至48，演化以类型注解完善为主线；核心模块 Bug 修复频率与代码行数强正相关（r=+0.775），与单函数圈复杂度弱相关（r=+0.371），表明 Bug 修复热点主要由代码规模驱动；维护结构呈现创始人主导核心基础设施、继任者主导外围与测试体系的代际交接格局，部分模块存在 bus factor 风险。项目将 Git 提交分析与 Python ast 静态分析相结合，为开源软件演化分析提供了可复现的实践参考。
+
+关键词：Flask；演化分析；AST 静态分析；Bug 修复；贡献者归属
+
+\section*{Abstract}
+
+This project takes Flask, a lightweight Python Web framework, as the research object and conducts a systematic evolution analysis on its complete commit history from 2010 to 2026 and 12 version snapshots. Centered on four research questions concerning development activity evolution, contributor structure, modification and bug-fix hotspots, and code structure evolution, a reproducible six-stage analysis pipeline is constructed, covering data collection, data cleaning, AST static analysis, bug module hotspot analysis, contributor-module attribution, and visualization. The main findings are as follows. First, the return type annotation coverage of Flask exhibits a three-stage jump, rising from 0.0\% through 85.7\% to 99.2\%, while the number of classes remains stable at 46 to 48 over the decade, indicating that the evolution is mainly driven by type annotation refinement rather than architectural restructuring. Second, the bug-fix frequency of core modules is strongly correlated with lines of code (r=+0.775) and weakly correlated with average cyclomatic complexity (r=+0.371), suggesting that bug-fix hotspots are primarily driven by code scale. Third, the maintenance structure shows a generational handover pattern in which the founder dominates core infrastructure modules and the successor dominates peripheral and testing modules, with some modules exhibiting bus factor risk. By combining Git commit analysis with Python ast static analysis, this project provides a reproducible practical reference for open-source software evolution analysis.
+
+Key Words: Flask; evolution analysis; AST static analysis; bug fix; contributor attribution
+
+\section*{引言}
+
+开源软件的长期演化规律是软件工程领域的重要研究问题。一个成熟的开源项目在其仓库历史中沉淀了开发活动、贡献者变更、缺陷修复与代码结构等多维度信息，对这些信息进行系统采集与定量分析，有助于理解项目的演化轨迹与维护特征。本项目以 Flask 框架为对象，结合 Git 版本管理与 Python ast 静态分析两项技术能力，构建端到端可复现的分析流水线，从开发活动、贡献者结构、缺陷分布与代码结构四个维度刻画其十余年演化过程。本报告共分八章：第1章进行需求分析并提出研究问题，第2章说明选题定位与相关工作，第3章介绍总体设计，第4、5章给出详细实现与测试验证，第6、7章呈现实验结果与讨论，第8章总结核心结论。
+
+\section*{1引言 / 需求分析}
+
+\subsection{1.1研究背景}
+
+Flask 是 Python 生态中应用最广泛的轻量级 Web 框架之一，自2010年由 Armin Ronacher 创建以来，已在 GitHub 上积累了十余年的连续开发历史，并经历了从单文件实现到包结构重组、再到类型注解化等多个明显的发展阶段。作为一个长期维护、社区活跃、版本演进轨迹清晰的开源项目，Flask 的代码仓库保留了大量可追溯的演化信息，包括提交历史、版本标签、贡献者变更记录以及各版本源码快照，为研究开源软件的演化规律提供了较为完整的实证素材。
+
+开源软件的演化分析是软件工程领域的经典研究方向，其核心在于利用项目仓库中沉淀的历史数据，定量刻画项目在开发活动、贡献者结构、缺陷分布与代码结构等维度上的变化轨迹。近年来，随着 Python 标准库 ast 模块的成熟，对源码进行静态结构分析已成为可在课程实践层面开展的工作，使得"代码结构演化"这一过去依赖重型工具的研究问题，可以通过轻量级脚本即可复现。
+
+本课程大作业要求以真实开源仓库为对象，分析其演化规律或演化现象。本组选择以 Flask 为研究对象，结合课程所学的 Git 版本管理与 Python ast 静态分析两项核心能力，对 Flask 仓库的提交历史与多版本源码快照进行系统分析，力图在常见的提交趋势统计之外，进一步输出 AST 级别的代码结构演化指标。
+
+\subsection{1.2研究对象选择依据}
+
+选择 Flask 作为研究对象，主要基于以下三方面考虑。
+
+第一，本组成员对 Flask 框架较为熟悉，能够合理判读分析结果与项目实际演化情况的对应关系，避免在结果解读环节出现明显偏差。第二，Flask 的开发历史跨度超过十年，覆盖了从单文件实现到包结构重组、再到大规模类型注解化等多个具有代表性的演化阶段，时间跨度与演化丰富度均能满足演化分析的需要。第三，Flask 仓库体量适中，完整提交历史与多版本源码快照均可在本地完成采集与分析，无需依赖外部在线服务，便于实现端到端可复现的分析流程。
+
+\subsection{1.3研究目标与意义}
+
+本项目的研究目标是对 Flask 仓库的演化过程进行定量刻画，并尝试将 Git 提交层面的活动分析与源码结构层面的静态分析相结合，得到仅凭单一维度难以观察到的演化特征。具体而言，项目希望在提交活动、贡献者结构、模块修改与缺陷修复热点、代码结构演化四个方面回答关于 Flask 演化过程的若干问题，并以可复现的命令行工具链形式输出分析结果。
+
+本研究的意义主要体现在两个方面。一方面，通过对一个具体且具有代表性的开源项目进行系统分析，可以加深对开源软件长期演化规律的理解，为类似项目的维护与可持续性评估提供量化视角；另一方面，项目将课程中学习的 Git 与 Python ast 两项技术能力应用于真实仓库的分析实践，能够检验相关方法在真实数据条件下的可行性与局限性，具有方法实践层面的参考价值。
+
+\subsection{1.4研究问题}
+
+本项目围绕 Flask 的演化过程，提出以下四个研究问题：
+
+1.开发活动演化：Flask 的开发活动如何演化？具体考察月提交量的变化趋势，以及项目所处的活跃期与维护期的划分。
+
+2.贡献者结构：Flask 的贡献者结构有什么特点？具体考察 Top N 贡献者与长尾贡献者之间的集中度关系。
+
+3.修改与 Bug 修复热点：哪些模块是修改和 Bug 修复的热点？具体通过文件级变更频率统计与 Bug 修复关键词识别两条路径进行定位。
+
+4.代码结构演化：Flask 的代码结构如何随版本变化？这是本项目的核心差异化问题，利用 Python ast 模块对不同版本的源码进行静态分析，考察类型注解覆盖率、函数复杂度、异步化程度等结构指标的演化轨迹。
+
+上述四个问题分别从开发活动、人员结构、缺陷分布与代码结构四个维度对 Flask 的演化过程进行考察，其中第四个问题构成项目与常见模板化作业的主要差异所在。
+
+\section*{2选题说明/相关工作}
+
+\subsection{2.1与模板化课程作业的区别}
+
+在开源软件基础课程大作业中，以 Flask 为分析对象的同学大多停留在"克隆仓库→统计提交次数→绘制若干张趋势图→撰写报告"的流程上，分析维度集中于提交时间序列与贡献者排名等可直接由 Git 日志聚合得到的指标。本项目有意避开这一重复路径，在保留提交活动与贡献者结构分析的基础上，引入课程所学的 Python ast 静态分析能力，对 Flask 核心模块在不同版本下的代码结构进行解析，输出类型注解覆盖率、函数复杂度、异步化程度等 AST 级指标，使分析结果从"提交层面"延伸至"源码结构层面"。
+
+具体而言，本项目与模板化作业的差异可概括为以下几点：其一，分析对象不仅包括提交历史，还包括12个版本快照下的源码文本，需要通过 git worktree 临时检出各版本并逐文件解析；其二，Bug 修复识别在关键词匹配之外补充了抽样人工核验，对方法的准确率进行了量化评估；其三，将 Git 提交分析与 AST 静态分析串联，考察模块 Bug 修复频率与代码结构指标之间的统计关联；其四，在贡献者分析中构建贡献者×模块归属网络，量化各模块的主导贡献者与归属集中度，刻画维护者代际交接格局。
+
+\subsection{2.2真实项目数据采集与分析的特点}
+
+本项目以 Flask 官方仓库的完整提交历史为数据来源，分析基准为本地仓库 HEAD（commit 49943b5a，对应日期2026-10-30），与官方远程主分支一致。纳入分析的提交共3,832条（排除合并提交），覆盖从首个提交至 HEAD 的完整历史；AST 分析选取69个 Tag 中的11个代表性 tag 加上 HEAD，共12个版本快照，时间跨度为2016年12月至2026年10月。所有原始数据与处理结果均以 CSV、JSONL、JSON 格式入库，分析过程不依赖运行时网络，可通过 python -m src.cli all 一键复现。
+
+\subsection{2.3多阶段数据处理与分析流程}
+
+项目采用六阶段分析流水线：数据采集、数据清洗、AST 静态分析、Bug 模块热点分析、贡献者-模块归属分析、可视化。各阶段以中间文件形式衔接，前一阶段的输出即后一阶段的输入，整体形成可独立运行又可串联执行的工具链。流水线的总体设计将在第3章详细介绍，各阶段的具体实现与测试由第4、5章展开。
+
+\subsection{2.4多分析维度}
+
+项目在分析维度上覆盖以下方面：提交活动的时间序列、贡献者结构及其长尾分布、文件级与模块级修改热点、Bug 修复提交识别与准确率评估、模块 Bug 修复频率与 AST 结构指标的关联、跨版本的代码结构演化、跨模块×版本的复杂度与类型注解覆盖率分布、贡献者×模块归属网络及模块归属集中度。其中 Bug 修复频率与代码结构指标的关联分析、贡献者-模块归属网络分析构成项目的主要差异化内容。
+
+\subsection{2.5实验验证与研究局限}
+
+项目对所采用的方法均进行了实际验证与局限说明。Bug 修复识别采用关键词正则匹配，并通过随机抽样50条（固定 random\_state=42可复现）的人工核验得到 precision=40.0\%的准确率估计；AST 分析中的圈复杂度为近似实现，未计入布尔运算分支，作为跨版本相对比较指标使用；贡献者归一化按邮箱聚类，对同一人使用多个不同邮箱的情况未做合并，可能略微高估贡献者数量；关联分析使用 HEAD 版本的代码结构对比历史 Bug 修复频率，存在时间错配，结论表述为统计相关而非因果。上述局限的具体讨论见第7章。
+
+\section*{3总体设计}
+
+\subsection{3.1设计目标与总体思路}
+
+本项目的设计目标是构建一条端到端可复现的分析流水线，将 Flask 仓库的原始 Git 历史与多版本源码快照转化为可用于回答第1章所提四个研究问题的结构化指标与可视化结果。流水线整体遵循"采集→清洗→分析→可视化"的数据处理范式，按分析对象与产出指标的不同，进一步细分为六个阶段：数据采集、数据清洗、AST 静态分析、Bug 模块热点分析、贡献者-模块归属分析、可视化分析。各阶段以中间文件形式解耦，前一阶段的输出文件即后一阶段的输入，既支持通过 python -m src.cli all 一键串联执行，也支持对各阶段单独调用，便于调试与增量重算。
+
+\subsection{3.2六阶段分析流水线}
+
+\subsubsection{3.2.1数据采集}
+
+模块：src/collect\_git.py
+
+输入：通过 Git submodule 接入的 Flask 本地仓库 flask-repo/。
+
+主要任务：为避免对每条提交单独调用 Git 带来的进程开销，采用三次批量 git log 加内存关联的采集策略。第一次批量获取所有非合并提交的元数据（提交哈希、作者名、作者邮箱、作者日期、提交说明、父提交列表）；第二次批量获取每个文件的新增与删除行数（numstat）；第三次批量获取每个文件的变更状态（name-status）。三批结果在内存中按提交哈希关联后输出为 JSONL 格式。Tag 信息通过 git for-each-ref 单独采集。
+
+输出：data/commits.jsonl（提交元数据与文件变更关联记录）、data/tags.json（标签名、创建日期、指向提交）。
+
+\subsubsection{3.2.2数据清洗}
+
+模块：src/clean\_data.py
+
+输入：data/commits.jsonl。
+
+主要任务：完成三项清洗工作。其一，作者别名归一化：按作者邮箱小写化聚类，每个邮箱选取出现频率最高的作者名作为规范名，后续所有作者统计均基于规范名。其二，日期处理：将作者日期统一解析为带 UTC 时区的 pandas.Timestamp，按时间升序排序，月度与年度趋势按作者日期聚合。其三，Bug 修复提交识别：采用关键词正则匹配加排除词的启发式规则作用于提交说明，命中 fix、bug、error、crash、regression、closes \#N 等模式且未命中 bump、update、merge、revert 等排除词的提交被标记为 Bug 修复。
+
+输出：data/commits.csv（提交级清洗结果，含 is\_bug\_fix 标志）、data/file\_changes.csv（文件级变更记录）。
+
+\subsubsection{3.2.3 AST 静态分析}
+
+模块：src/ast\_analyzer.py
+
+输入：Flask 仓库 flask-repo/与12个版本 ref（0.12, 1.0, 1.1.0, 2.0.0, 2.1.0, 2.2.0, 2.3.0, 3.0.0, 3.0.1, 3.1.0, 3.1.3, HEAD）。
+
+主要任务：对每个版本 ref，通过 git worktree add 创建临时工作树检出该版本，遍历 src/flask/或老版本 flask/目录下所有.py 文件，使用 Python 标准库 ast.parse 解析，统计模块级指标，包括代码行数、类数、函数数、异步函数数、返回值类型注解覆盖率、参数类型注解覆盖率、函数平均长度、函数平均参数数、平均圈复杂度近似值、私有函数占比。分析完毕后删除临时工作树。该阶段仅做静态结构分析，不执行 Flask 代码，无需安装 Flask 运行时依赖。
+
+输出：data/ast\_modules.csv（模块级指标，按版本×模块）、data/ast\_summary.csv（版本级汇总指标）、data/ast\_snapshots.json（完整快照）。
+
+\subsubsection{3.2.4 Bug 模块热点分析}
+
+模块：src/bug\_analysis.py
+
+输入：data/commits.csv、data/file\_changes.csv、data/ast\_modules.csv。
+
+主要任务：首先对文件路径进行归一化，将新老源码布局（src/flask/x.py 与 flask/x.py）合并为同一模块名，将最早的单文件版本 flask.py 归入 app.py，并排除 docs/、tests/、examples/及非.py 文件，仅保留 Flask 包内核心源码模块。在此基础上完成四项分析：文件级与模块级 Bug 修复热点排名、按年份聚合的 Bug 修复占比趋势、模块×年份的 Bug 修复次数矩阵、以及模块 Bug 修复次数与 HEAD 版本 AST 指标的 Pearson 相关分析。此外，从被识别为 Bug 修复的提交中随机抽取50条（固定 random\_state=42）生成抽样核验表，供人工标注准确率使用。
+
+输出：data/bug\_hotspots\_file.csv、data/bug\_hotspots\_module.csv、data/bug\_trend\_yearly.csv、data/bug\_module\_yearly.csv、data/bug\_module\_yearly\_heatmap.csv、data/bug\_vs\_complexity.csv、data/bug\_accuracy\_sample.csv 与 data/bug\_accuracy\_summary.csv。
+
+\subsubsection{3.2.5贡献者归属分析}
+
+模块：src/contributor\_analysis.py
+
+输入：data/file\_changes.csv。
+
+主要任务：复用 Bug 分析阶段的路径归一化逻辑，以(commit\_hash, author\_name, module)为唯一键去重后，按(author, module)聚合提交数，构建贡献者×模块归属邻接网络。对每个模块统计总提交数、贡献者人数、Top1贡献者及其占比，并按 Top1占比对模块进行 bus factor 分级（≥50\%单人主导标红、35\%–50\%标橙、<35\%标绿）。作者名使用清洗阶段的别名归一化结果。
+
+输出：data/contributor\_module.csv（长格式边表）、data/module\_ownership.csv（每模块归属集中度指标）。
+
+\subsubsection{3.2.6可视化分析}
+
+模块：src/plot/charts.py
+
+输入：data/下全部 CSV 聚合结果。
+
+主要任务：使用 pandas 与 matplotlib 绘制10张图表，覆盖开发活动趋势、贡献者分布、文件热点、Bug 修复趋势、Bug 模块热点、模块×年份热力图、Bug 频率与代码结构关联散点图、AST 指标演化、跨模块×版本热力图、贡献者×模块归属网络。所有图表与数据来自同一份聚合结果，避免图与结论之间的口径漂移。
+
+输出：figures/下10张 PNG 图表
+
+\subsection{3.3总体架构图}
+
+下图给出六阶段流水线的总体架构，包括各阶段对应的源码模块、输入与输出文件，以及阶段之间的数据流转关系。
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.9\textwidth]{../report/architecture_pipeline.png}
+\caption{图3.1 Flask 演化分析六阶段流水线总体架构}
+\end{figure}
+
+图3.1 Flask 演化分析六阶段流水线总体架构
+
+架构图自上而下依次呈现：顶部为 Flask 仓库数据源；阶段1数据采集后输出 commits.jsonl 流入阶段2数据清洗；阶段2输出 commits.csv 与 file\_changes.csv 分别流入阶段3 AST 静态分析与阶段4 Bug 模块热点分析；阶段3的 ast\_modules.csv 同时流入阶段4用于 Pearson 关联分析；阶段2的 file\_changes.csv 流入阶段5贡献者归属分析；阶段2、3、4、5的输出统一汇入阶段6可视化分析，最终产出 figures/下10张 PNG 图表。架构图下半部分给出四个研究问题与各阶段的对应关系，其中 RQ4代码结构演化由阶段3、4、6共同支撑，是项目的核心差异化问题。
+
+\subsection{3.4流水线对研究问题的支持}
+
+六阶段流水线与第1章提出的四个研究问题逐一对应对接。
+
+RQ1考察开发活动如何演化，由阶段1采集、阶段2清洗与阶段6可视化共同支撑，基于 commits.csv 按月聚合得到月提交量序列，对应图 fig\_development\_activity.png，用于刻画活跃期与维护期的划分。
+
+RQ2考察贡献者结构特点，由阶段1采集、阶段2清洗、阶段5归属分析与阶段6可视化共同支撑，基于 commits.csv 的作者去重统计与 contributor\_module.csv 的归属网络，对应图 fig\_contributors.png 与 fig\_contributor\_module.png，用于刻画 Top N 贡献者与长尾分布及维护者代际交接。
+
+RQ3考察修改与 Bug 修复热点，由阶段1采集、阶段2清洗、阶段4Bug 分析与阶段6可视化共同支撑，基于 file\_changes.csv 与 bug\_hotspots\_module.csv，对应图 fig\_file\_hotspots.png、fig\_bug\_hotspots.png 与 fig\_bug\_module\_yearly.png，用于定位文件级与模块级热点。
+
+RQ4考察代码结构如何随版本变化，是本项目的核心差异化问题，由阶段3AST 静态分析、阶段4的 Bug-AST 关联分析与阶段6可视化共同支撑，基于 ast\_summary.csv、ast\_modules.csv 与 bug\_vs\_complexity.csv，对应图 fig\_ast\_evolution.png、fig\_ast\_module\_heatmap.png 与 fig\_bug\_vs\_complexity.png，用于刻画类型注解覆盖率、函数复杂度等结构指标的演化轨迹及其与 Bug 修复频率的统计关联。该问题的回答需要 AST 静态分析与 Git 提交分析串联，是单一提交层面分析难以获得的结论。
+
+各阶段的具体实现细节、参数配置与单元测试由第4、5章展开，本节仅介绍总体设计与数据流转关系。
+
+\section*{8结论}
+
+本项目以 Flask 开源 Web 框架为研究对象，对其2010年至2026年的完整提交历史与12个版本快照（0.12至 HEAD）进行了系统的演化分析，围绕开发活动演化、贡献者结构、修改与 Bug 修复热点、代码结构演化四个研究问题展开，构建了一条覆盖数据采集、数据清洗、AST 静态分析、Bug 模块热点分析、贡献者-模块归属分析与可视化六个阶段的可复现分析流水线。本章在前文实验分析的基础上，总结三项核心发现，并回应第1章提出的研究问题。
+
+\subsection{8.1类型注解的三阶段跳跃}
+
+针对 RQ4提出的"Flask 的代码结构如何随版本变化"这一核心差异化问题，AST 静态分析揭示了 Flask 类型注解使用呈现出清晰的三阶段跳跃特征。
+
+第一阶段为完全无注解阶段，覆盖0.12、1.0与1.1.0三个版本（2016年12月至2019年7月），返回值类型注解覆盖率始终为0.0\%。第二阶段为一次性引入阶段，2021年5月发布的2.0.0版本返回值类型注解覆盖率从0.0\%跃升至85.7\%，表明类型注解化是 Flask 在2.0版本中作为一项工程化改造一次性、全模块推进的，而非逐模块渐进式引入。第三阶段为稳定推进与全面类型化阶段，2.1.0至3.0.0版本（2022年3月至2023年9月）覆盖率维持在85.9\%至90.6\%之间，3.0.1起进入98.8\%以上的全面类型化区间，至 HEAD 版本（2026年10月）达到99.2\%。
+
+与类型注解覆盖率的大幅跃升形成对照的是，类数在12个版本中始终稳定在46至48之间，函数总数从283缓慢增长至358，平均函数长度稳定在19行左右，平均圈复杂度在2.4附近波动并略有下降，核心源码中 async def 数量始终为0（异步能力通过 asgiref 桥接实现）。这表明 Flask 的十年演化以"类型注解完善"为主线，而非架构重构或异步化改造，架构骨架在十年间基本保持稳定，演化主要发生在函数粒度的注解完善上。该发现回答了 RQ4，是仅凭提交层面分析难以获得的结论。
+
+\subsection{8.2 Bug 修复频率由代码规模驱动}
+
+针对 RQ3提出的"哪些模块是修改和 Bug 修复热点"这一问题，Bug 模块热点分析与 AST 结构指标的关联分析给出了量化回答。
+
+在仅统计 src/flask/核心源码并归一化新老路径后，app.py 以141次 Bug 修复居首，约占核心源码 Bug 修复总量的30\%，远超第二名 helpers.py（62次），其后依次为 cli.py（30次）、blueprints.py（24次）与 ctx.py（21次）。将19个核心模块的 Bug 修复次数与其在 HEAD 版本的 AST 指标进行 Pearson 相关分析后发现，Bug 修复次数与代码行数呈强正相关（r=+0.775），与函数数量呈中等正相关（r=+0.427），与平均圈复杂度仅呈弱正相关（r=+0.371）。
+
+需要强调的是，上述结果为统计相关性而非因果关系。相关分析使用 HEAD 版本的代码结构对比历史 Bug 修复频率，存在时间错配，因此结论应表述为"当前规模较大的模块历史上 Bug 修复也较多"，而非"代码行数多导致 Bug 多"。在排除因果解读的前提下，可以认为 Flask 核心模块的 Bug 修复频率主要由代码规模（行数）驱动，而非单函数的圈复杂度——即"大模块容易出 Bug"更可能是代码量大的自然结果，而不是因为函数本身写得复杂。此外，Bug 修复识别采用关键词启发式规则，人工抽样核验得到 precision=40.0\%，故上述 Bug 相关数值为关键词识别得到的上界估计；但由于误判在各模块间近似均匀分布，模块间的相对排名与相关性结论仍然稳健。该发现将 Git 提交分析与 AST 静态分析串联，回答了 RQ3，并构成项目的核心差异化结论。
+
+\subsection{8.3维护者代际交接格局}
+
+针对 RQ2提出的"贡献者结构有什么特点"这一问题，贡献者×模块归属网络分析刻画了 Flask 的维护结构与代际交接格局。
+
+贡献者整体分布呈现典型的"核心维护者加长尾"结构。创始人 Armin Ronacher 与继任维护者 David Lord 两人贡献了绝大部分提交，其余835名活跃贡献者多为一次性或少量贡献的长尾用户。在模块归属层面，两人的主导模块几乎不重叠：Armin Ronacher 主导 app.py（Top1占比37.8\%）、ctx.py（35.1\%）、templating.py（36.1\%）等核心基础设施模块，其中 app.py 是其贡献最集中的模块（226次，单一模块占其核心提交的37\%）；David Lord 则主导\_\_init\_\_.py（51.6\%）、testing.py（49.4\%）、sessions.py（43.0\%）、cli.py（39.5\%）等外围与测试体系模块，呈现"广覆盖"模式，触及29个模块、累计780次核心提交。这一分布呈现出清晰的"核心基础设施由创始人奠基、外围与测试体系由继任者接手"的代际交接格局。
+
+模块归属集中度分析进一步揭示了 bus factor 风险。\_\_init\_\_.py（51.6\%）、scaffold.py（51.1\%）、testing.py（49.4\%）、sessions.py（43.0\%）等模块的 Top1贡献者占比接近或超过50\%，由单一维护者贡献近半，存在关键人员流失会显著拖慢该模块维护的风险；而 helpers.py（27.2\%）、wrappers.py（27.2\%）等模块贡献者相对分散，维护更为稳健。该发现为开源项目的维护可持续性评估提供了量化视角，回答了 RQ2，是区别于一般提交统计作业的核心分析。
+
+\subsection{8.4综合结论}
+
+综合本项目的分析目标、方法与主要发现，可形成如下结论。
+
+第一，Flask 的演化呈现出"架构稳定、注解深化"的特征。十年间类数与平均圈复杂度基本不变，演化主线集中在类型注解覆盖率从0.0\%到99.2\%的三阶段跳跃上，表明 Flask 已进入以类型安全完善为主的成熟维护阶段。
+
+第二，Flask 核心模块的 Bug 修复频率与代码规模强相关、与单函数复杂度弱相关。在区分相关性与因果性的前提下，这一发现表明模块 Bug 修复热点的形成更可能由代码量驱动，而非由函数复杂度驱动，为模块维护资源分配提供了量化参考。
+
+第三，Flask 的维护结构呈现明显的代际交接格局与局部 bus factor 风险。创始人主导核心基础设施模块，继任维护者主导外围与测试体系模块，部分模块由单一维护者贡献近半，维护可持续性存在潜在风险。
+
+本项目将课程所学的 Git 版本管理与 Python ast 静态分析两项技术能力应用于真实开源仓库的演化分析，构建了端到端可复现的分析流水线，并通过 Bug 识别准确率人工核验、单元测试等方式对方法局限性进行了量化评估。分析结果表明，将 Git 提交层面的活动分析与源码结构层面的静态分析相结合，能够获得单一维度难以观察到的演化特征，验证了该方法在真实项目上的可行性与价值。本项目的结论基于 Flask 单一项目，是否适用于其他开源项目需进一步验证；作者归一化、圈复杂度近似与 Bug 识别准确率等方面的局限性已在第7章讨论。
+
+\end{document}
