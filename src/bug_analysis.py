@@ -8,14 +8,14 @@ Bug 修复模块热点分析
   2. 过滤核心源码：排除 docs/tests/examples/CHANGES/CI 等非核心文件
   3. 文件级 / 模块级 Bug 热点排名
   4. 年度 Bug 修复趋势 + 模块×年份热力图数据
-  5. 关键词识别准确率抽样：随机抽 50 条，自动标记疑似误判（typo/doc/CI/format 类）
+  5. 关键词识别精确率评估：默认从候选中随机抽 50 条，自动标记疑似误判（typo/doc/CI/format 类）
 
 输出到 data/：
   - bug_hotspots_file.csv      文件级 Bug 热点（全量）
   - bug_hotspots_module.csv    模块级 Bug 热点（核心源码归一化后）
   - bug_trend_yearly.csv       年度 Bug 修复趋势
   - bug_module_yearly.csv      模块×年份 Bug 计数（热力图用）
-  - bug_accuracy_sample.csv    50 条准确率抽样（供人工核验）
+  - bug_accuracy_sample.csv    50 条候选修复抽样（供人工核验）
 """
 
 from __future__ import annotations
@@ -141,7 +141,7 @@ def analyze(data_dir: str | Path = "data", sample_size: int = 50) -> dict[str, p
     # 只保留有数据的年份
     heat_pivot = heat_pivot.loc[:, (heat_pivot.sum() > 0)]
 
-    # ---- 5. 准确率抽样 ----
+    # ---- 5. 候选修复抽样 ----
     bug_commits = commits[commits["is_bug_fix"]].copy()
     sample = bug_commits.sample(n=min(sample_size, len(bug_commits)), random_state=42)
     sample = sample[["commit_hash", "author_name", "author_date", "subject"]].copy()
@@ -149,8 +149,7 @@ def analyze(data_dir: str | Path = "data", sample_size: int = 50) -> dict[str, p
     sample["human_label"] = ""  # 留空给人工核验填：TP / FP
     sample["note"] = ""
 
-    # 回填已有标注：重跑流水线时不丢失人工核验结果（random_state=42 固定样本，
-    # 按 commit_hash 匹配旧 CSV 里已填的 human_label / note）
+    # 仅回填与上一份样本表重合的记录。调整样本量前应单独保留人工标注。
     existing_path = data_dir / "bug_accuracy_sample.csv"
     if existing_path.exists():
         try:
@@ -248,7 +247,7 @@ def save(result: dict, data_dir: str | Path = "data") -> None:
     acc = result["accuracy_sample"]
     acc.to_csv(data_dir / "bug_accuracy_sample.csv", index=False, encoding="utf-8-sig")
 
-    # 若已有人工标注，自动生成准确率汇总（重跑流水线时随标注同步更新）
+    # 人工核验精确率仅统计已标注为 TP 或 FP 的样本。
     if "human_label" in acc.columns:
         labeled = acc[acc["human_label"].astype(str).str.strip().isin(["TP", "FP"])]
         if len(labeled):
@@ -285,7 +284,7 @@ def main() -> None:
     print(f"[bug_analysis] 分析 {data_dir}/ ...")
     result = analyze(data_dir, sample_size)
 
-    # 关联分析（需要 ast_modules.csv 已存在）
+    # 关联分析会从磁盘读取 ast_modules.csv 和 bug_hotspots_module.csv。
     ast_csv = Path(data_dir) / "ast_modules.csv"
     if ast_csv.exists():
         print("[bug_analysis] 计算 Bug 频率 vs AST 复杂度关联 ...")
