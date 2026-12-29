@@ -1,0 +1,214 @@
+% !TeX program = xelatex
+% 在本文件所在目录运行两次 xelatex 04_05_详细实现与测试.tex 以更新交叉引用。
+\documentclass[UTF8,a4paper,zihao=-4,fontset=fandol,openany]{ctexrep}
+\usepackage[margin=25mm,headheight=16pt,headsep=8mm,footskip=13mm]{geometry}
+\usepackage{amsmath,booktabs,tabularx,caption,fancyhdr,xcolor,lmodern}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={Flask 项目演化分析：详细实现与测试验证},pdfdisplaydoctitle=true}
+
+\definecolor{ink}{HTML}{153A52}
+\definecolor{accent}{HTML}{006B65}
+\ctexset{
+  chapter = {number=\arabic{chapter}, format=\raggedright\sffamily\bfseries\zihao{2}\color{ink},
+             beforeskip=0pt, afterskip=14pt},
+  section = {format=\raggedright\sffamily\bfseries\zihao{4}\color{ink},
+             beforeskip=15pt, afterskip=6pt},
+  subsection = {format=\raggedright\sffamily\bfseries\zihao{-4}\color{accent},
+                beforeskip=10pt, afterskip=4pt}
+}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ink}Flask 项目演化分析}
+\fancyhead[R]{\small\color{ink}\leftmark}
+\renewcommand{\chaptermark}[1]{\markboth{第\thechapter 章\quad #1}{}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\thetable}{\thechapter-\arabic{table}}
+\renewcommand{\theequation}{\thechapter-\arabic{equation}}
+\captionsetup{labelsep=quad,labelfont=bf,font=small,position=top,skip=6pt}
+\renewcommand{\arraystretch}{1.25}
+\setmonofont{Latin Modern Mono}[Scale=0.95]
+\newcommand{\code}[1]{\texttt{\small\detokenize{#1}}}
+\setlength{\parskip}{3pt}
+\linespread{1.17}
+\setlength{\emergencystretch}{5em}
+\widowpenalty=10000
+\clubpenalty=10000
+\raggedbottom
+
+\begin{document}
+\setcounter{chapter}{3}
+
+\chapter{详细实现}
+
+本项目结合Git历史与Flask源码结构，依次实现数据采集、清洗与Bug识别、AST分析、复杂度关联及贡献者归属五个部分。
+
+\section{Git历史数据采集}
+
+\subsection{数据来源与采集范围}
+
+研究对象为\code{pallets/flask}官方仓库，以Git子模块接入\code{flask-repo/}。固定基准提交为\code{49943b5a}（2026年10月30日）。使用\code{--no-merges}排除合并提交，最终获得3832条提交及69个版本标签。
+
+\subsection{批量采集与记录关联}
+
+采集模块\code{collect_git.py}以三个批量Git日志命令完成全部历史遍历。首先通过\code{--pretty=format}提取提交哈希、作者姓名、作者邮箱、作者日期、提交主题及父提交列表，建立提交信息索引。随后使用\code{--numstat}获取文件新增行数和删除行数，遇到二进制文件的非数字字段时以0处理，对重命名记录提取目标路径。最后通过\code{--name-status}获取文件变更类型，其中\code{M}、\code{A}、\code{D}、\code{R}、\code{C}分别代表修改、新增、删除、重命名及复制。
+
+三批输出以提交哈希为键在内存中关联，构造文件变更集合，避免逐条启动Git子进程。另用\code{git for-each-ref}采集标签、日期和对应提交。\footnote{实现注：当前仓库的\code{collect_tags}使用\code{git tag --sort=creatordate --format=...}列出标签。}
+
+采集结果写入\code{data/commits.jsonl}（一行一条提交）和\code{data/tags.json}，供后续重复清洗与分析。
+
+\section{数据清洗与Bug修复提交识别}
+
+\subsection{数据标准化}
+
+数据清洗由\code{clean_data.py}实现。考虑到同一贡献者在不同提交中可能使用不同姓名，程序将作者邮箱统一转换为小写，以邮箱为键统计对应姓名的出现频次，并以频次最高的姓名作为规范名称。该处理可消除同一邮箱下的姓名变体，但一人使用多个邮箱的情况仍可能造成贡献者重复统计。清洗后的提交表按规范姓名去重得到837名贡献者。
+
+时间字段由\code{pandas.to_datetime}转为UTC时间并按作者日期升序排列。\code{commits.csv}记录哈希、作者、日期、主题、增删行数及Bug标志等字段，\code{file_changes.csv}将每次提交展开为文件级长表，保留作者与提交标识。
+
+\newpage
+
+\subsection{Bug修复识别规则}
+
+为从大量历史提交中识别可能涉及缺陷修复的记录，\code{detect_bug_fix}函数采用提交主题的关键词启发式判定。首先将主题转为小写，检查\code{bump}、\code{update}、\code{upgrade}、\code{version}、\code{chore}、\code{merge}和\code{revert}等排除词。存在任意排除词时直接返回\code{False}。通过排除检查后，使用不区分大小写的正则表达式进行匹配，匹配成功返回\code{True}。
+
+正则匹配\code{fix}、\code{bug}、\code{error}、\code{crash}等词及其指定词形、\code{regression}、\code{hotfix}，以及\texttt{\small issue~\#N}、\texttt{\small closes~\#N}、\texttt{\small resolves~\#N}。多数模式使用词边界，避免单词内部误匹配。空主题返回\code{False}，结果存为\code{is_bug_fix}标志。
+
+按\code{data/commits.csv}统计，3832条提交中共有856条被关键词规则识别为Bug修复候选，占比约22.3\%。这一比例衡量的是关键词命中的开发活动，拼写修正、文档维护及持续集成配置也可能使用相同词汇，因此须经人工核验评估其可信度。
+
+\section{基于AST的静态结构分析}
+
+\subsection{版本快照与源码解析}
+
+AST分析模块\code{ast_analyzer.py}使用11个具有代表性的正式版本标签及\code{HEAD}，共构建12个版本快照。具体版本依次为0.12、1.0、1.1.0、2.0.0、2.1.0、2.2.0、2.3.0、3.0.0、3.0.1、3.1.0、3.1.3及\code{HEAD}，覆盖2016年至2026年的主要演化阶段。
+
+程序以\code{git worktree}建立临时工作树，自动识别新旧源码目录\code{src/flask/}或\code{flask/}，递归遍历Python文件，通过\code{ast.parse}构建语法树，异常文件记录后跳过，完成后清理工作树。
+
+AST解析无需运行不同历史版本的Flask。程序遍历模块顶层类、函数及类中方法，提取结构化特征。
+
+\subsection{结构指标提取}
+
+项目分别在函数、模块和版本三个粒度计算结构特征。表~\ref{tab:ast}给出主要指标及具体统计口径。
+
+\begin{table}[!htbp]
+  \centering\small
+  \caption{AST静态结构指标定义}\label{tab:ast}
+  \begin{tabularx}{\linewidth}{@{}lX@{}}
+    \toprule
+    \textbf{指标} & \textbf{统计口径} \\
+    \midrule
+    代码行数 & 非空且不以 \texttt{\small \#}开头的源码行数 \\
+    类和函数数 & 顶层类、模块级函数与类内方法 \\
+    异步函数数 & \code{AsyncFunctionDef}类型的函数或方法 \\
+    返回值及参数注解 & 有返回值注解的函数比例及有注解的普通参数比例 \\
+    平均函数长度 & 函数起止行之差加1的平均值 \\
+    平均复杂度 & 基础路径与指定控制流节点计数的平均值 \\
+    平均参数数及私有函数比例 & 排除\code{self}、\code{cls}后的平均普通参数数，及名称以\code{_}开头的函数比例 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+圈复杂度由\code{_ComplexityVisitor}近似计算，初值为1，每遇到一个\code{If}、\code{For}、\code{AsyncFor}、\code{While}、\code{ExceptHandler}、\code{With}或\code{AsyncWith}节点增1；如含一个\code{if}与一个\code{for}，则近似复杂度为3。该算法未计入\code{and}、\code{or}分支，适合统一口径的相对比较。
+
+类型注解指标按函数聚合。返回值注解覆盖率定义为具有返回值注解的函数数除以函数总数。模块级参数注解覆盖率由带注解的普通位置参数数除以所统计参数总数得到，代码通过\code{node.args.args}获取参数并排除\code{self}、\code{cls}。对于不存在函数或参数的模块，相应比率及均值按程序约定返回0。
+
+\subsection{结果汇总与跨版本对齐}
+
+结构明细、模块指标及版本汇总分别输出至\code{ast_snapshots.json}、\code{ast_modules.csv}和\code{ast_summary.csv}。版本级覆盖率与均值基于全体函数重新计算，避免直接平均比例产生权重偏差。
+
+\code{modules_to_pivot}统一新旧路径，默认保留至少存在于11个版本的模块，排除无函数记录并要求每行至少6个非空指标值。列按版本先后排列，行按\code{HEAD}指标降序排列，供图6-9使用。
+
+\section{Bug热点与代码复杂度关联}
+
+\subsection{核心模块路径归一化}
+
+{\raggedright\hspace*{2em}\code{normalize_module}统一路径分隔符，将\code{src/flask/app.py}、\code{flask/app.py}及早期\code{flask.py}映射为\code{app.py}。仅保留Flask包内Python源码，排除测试、示例、文档及配置等文件。\par}
+
+早期单文件归入\code{app.py}属于近似映射，其历史功能范围可能与当前模块不同。
+
+\subsection{热点及年度变化统计}
+
+依据\code{is_bug_fix}筛选候选记录，按文件或模块聚合，分别输出\code{bug_hotspots_file.csv}和\code{bug_hotspots_module.csv}。\code{bug_fix_count}为文件变更次数，\code{bug_fix_commits}为不同提交数，二者统计粒度有所区别。
+
+按年份汇总全部提交与候选修复提交，计算年度修复占比（\code{bug_trend_yearly.csv}），并构造热点前10模块的年份矩阵（\code{bug_module_yearly_heatmap.csv}），供图6-5、图6-6使用。
+
+\newpage
+
+\subsection{Pearson相关分析}
+
+{\raggedright\hspace*{2em}\code{analyze_correlation}将\code{ast_modules.csv}中\code{HEAD}版本有函数的模块与\code{bug_hotspots_module.csv}按\code{module}内连接，得到19个匹配模块的修复次数、代码行数、函数数及平均复杂度。\par}
+
+对任意结构指标$X$与修复次数$Y$，使用Pearson相关系数$r$衡量线性共变程度，计算方法如下。
+
+\begin{equation}
+  r = \frac{\sum_i (x_i - \bar{x})(y_i - \bar{y})}
+           {\sqrt{\sum_i (x_i - \bar{x})^2 \cdot \sum_i (y_i - \bar{y})^2}}
+\end{equation}
+
+式中$x_i$、$y_i$ 为模块结构指标与修复次数，$\bar{x}$、$\bar{y}$ 为样本均值。pandas的\code{corr}方法计算结果存入\code{bug_vs_complexity.csv}，三项系数依次为0.775、0.427、0.371。当前规模较大的模块历史上候选修复更多。历史次数与\code{HEAD}指标存在时间差，结论仅表示相关关系。
+
+\section{贡献者与模块归属分析}
+
+\code{contributor_analysis.py}从\code{file_changes.csv}获取数据，复用路径归一化与非核心源码过滤规则，以（\code{commit_hash}，\code{author_name}，\code{module}）去重，使一次提交在同一模块仅计一次。
+
+程序按规范作者名和模块名分组，累计提交次数，形成贡献者与模块之间的加权边表\code{contributor_module.csv}。可视化选择提交总量前10名贡献者和前12个核心模块构建邻接矩阵，矩阵元素表示相应作者与模块之间的历史提交数量。各模块归属集中度则定义为贡献者中提交次数最高者的提交数除以模块总提交数，乘以100\%。
+
+集中度高于或等于50\%标为高风险，35\%至不足50\%为中等集中度，低于35\%为相对分散。输出\code{module_ownership.csv}，记录模块总提交数、贡献者人数、Top1作者及提交占比。该历史指标可提示关键人员依赖风险，无法确定当前维护者或人员退出影响。
+
+\chapter{测试与验证}
+
+\section{单元测试设计}
+
+为验证数据转换和统计逻辑，本项目采用\code{pytest}对核心函数进行单元测试。测试使用预设提交记录、模拟Git输出及临时CSV文件构造输入，避免测试结果受网络、外部仓库或不同Flask版本运行环境影响。在项目根目录执行\code{python -m pytest tests/ -v}即可运行全部测试。仓库测试记录表明，5个测试文件共27条测试用例全部通过，覆盖情况见表~\ref{tab:tests}。
+
+\begin{table}[!htbp]
+  \centering\small
+  \caption{单元测试覆盖情况}\label{tab:tests}
+  \begin{tabularx}{\linewidth}{@{}lcX@{}}
+    \toprule
+    \textbf{测试文件} & \textbf{用例数} & \textbf{测试内容} \\
+    \midrule
+    \code{test_clean_data.py} & 8 & Bug规则、作者归一化、输出结构及空输入 \\
+    \code{test_bug_analysis.py} & 9 & 路径归一化、误判预标记、相关系数及过滤 \\
+    \code{test_ast_analyzer.py} & 8 & 代码行、语法节点、注解、复杂度、透视表 \\
+    \code{test_collect_git.py} & 1 & 模拟三个Git日志输出及哈希关联 \\
+    \code{test_contributor_analysis.py} & 1 & 路径过滤、去重、矩阵与归属份额 \\
+    \midrule
+    合计 & 27 & 仓库记录全部通过 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+清洗测试验证关键词匹配顺序、无关提交、规范作者名称及UTC日期处理，并检查输出表能正确组织提交及文件级记录。在测试过程中发现，\code{clean([])}处理空列表时，原始实现生成没有\code{author_date}列的空表，排序操作会抛出\code{KeyError}。修复方式是在进入作者归一化及日期排序前判断输入是否为空，直接返回两个空\code{DataFrame}。\code{test_clean_empty_input}用于防止该异常在后续修改中再次出现。
+
+Git采集测试通过\code{monkeypatch}模拟三次批量日志结果，验证文件增删行数及状态能够关联至正确提交，特别覆盖从第二条记录开始Git日志前导换行导致哈希匹配失败的回归问题。AST测试采用小规模Python示例，验证函数、类方法、异步函数及类型注解提取，以及含分支函数的近似复杂度。热点与归属测试则使用已知输入检验路径兼容、数据过滤、去重和聚合结果，确保后续图表所需的数据由预期规则产生。
+
+\newpage
+
+\section{Bug识别精确率评估}
+
+\subsection{抽样与人工标注}
+
+关键词规则无法充分理解提交主题的语义，因此项目对识别结果进行独立的人工精确率评估。从856条候选修复提交中随机抽取50条，使用固定\code{random_state=42}保证抽样可复现。程序依据\code{typo}、\code{wording}、\code{doc}、\code{grammar}、CI、\code{workflow}、\code{formatting}、\code{style}、\code{lint}等词自动标记疑似误判，再依据人工标注规范确定每条记录的类别。
+
+对于修复Flask运行时或测试代码真实功能缺陷的提交，标注为真阳性（TP）。对于拼写、文档、CI、格式化、\code{changelog}及其他非缺陷开发提交，标注为假阳性（FP）。逐条标注及判断理由写入\code{data/bug_accuracy_sample.csv}的\code{human_label}和\code{note}列，汇总写入\code{data/bug_accuracy_summary.csv}。重新生成抽样时按提交哈希回填已经保存的人工结果。
+
+\subsection{评估结果及影响}
+
+人工核验结果为$\mathrm{TP}=20$、$\mathrm{FP}=30$。精确率是被判为正类的样本中实际为正类的比例，计算如下。
+
+\begin{equation}
+  \mathrm{Precision} = \frac{\mathrm{TP}}{\mathrm{TP} + \mathrm{FP}} \times 100\%
+  = \frac{20}{50} \times 100\% = 40.0\%
+\end{equation}
+
+即$\mathrm{precision}=40.0\%$。误判主要来自拼写或措辞修订、文档和变更日志维护、CI/GitHub Actions配置与代码格式化。自动预标记共标出22条疑似误判且均得到人工确认，另有8条误判未被预标记，说明仅扩大排除词范围仍无法完全解决语义判别问题。
+
+40.0\%的精确率表明候选修复统计受到大量假阳性的影响，因此文中涉及的856条与22.3\%均应理解为关键词识别结果，其绝对数量可能偏高。模块热点与相关系数可用于探索修复活动的相对分布，但若误判集中于某些模块，排序和相关程度也会发生变化。本次评估仅对预测为正类的记录抽样，未核验被排除的提交，因此不能计算整体召回率或断言候选数为真实缺陷总数的严格上界。后续实验解释应结合模块相对排名、修复主题与时间分布，并避免将统计相关直接解释为因果关系。
+
+\section{可复现性验证}
+
+项目提供统一命令行入口\code{src.cli}，将采集、清洗、AST、Bug分析、贡献者归属与可视化模块依次执行。完整复现实验需要取得包含Flask子模块的仓库副本，安装\code{requirements.txt}中的Python依赖，并运行\code{python -m src.cli all}。已提交的数据文件与图表提供了固定版本的实验结果，单独运行\code{bug}、\code{contributor}或\code{plot}子命令也可以复用已有数据。
+
+单元测试与人工核验分别验证统计逻辑和Bug识别效果，为后续实验与讨论提供依据。
+
+\end{document}
