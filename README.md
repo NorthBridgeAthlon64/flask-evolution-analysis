@@ -1,79 +1,128 @@
 # Flask 开源项目演化分析
 
-本项目结合 [Flask](https://github.com/pallets/flask) 的 Git 历史与 Python 抽象语法树（AST），研究开发活动、贡献者分布、候选缺陷修复热点和代码结构如何随版本演化。仓库包含《开源软件基础》课程项目的分析脚本、测试、数据、图表与报告。
+这套 Python 命令行工具分析 Web 框架 [Flask](https://github.com/pallets/flask) 从 2010 年至 2026 年的开发历史。它把 Git 提交记录与不同版本的源码关联起来，帮助读者找到反复修改的模块、了解谁在维护这些代码，并追踪框架的接口和复杂度如何变化。
 
-[课程报告终稿（Word）](docs/开源软件基础课程大作业.docx) · [第 4 章 详细实现](docs/04_第4章_详细实现.md) · [第 5 章 测试与验证](docs/05_第5章_测试与验证.md) · [第 4、5 章 LaTeX 源文件](docs/04_05_详细实现与测试.tex)
+**Flask 的代码规模变化很小时，框架内部发生了什么？** 从 1.1.0 到 2.0.0，核心源码从 6,038 行变为 6,028 行，总量只差 10 行。同期，写明返回值类型的函数和方法却从 0% 增至 85.7%。只看提交量和代码行数，很容易错过这次变化。
 
-## 主要发现
+运行 `python -m src.cli all` 后，程序会从 Git 中提取每次提交涉及的文件和作者，再用 Python 抽象语法树（AST）统计各版本的函数、类型注解和控制流。分析结果以 [CSV 数据表](data/) 和 [10 张图表](figures/) 的形式保存，仓库中已有一份可直接查看的结果。
 
-实验以 Flask 子模块的 `49943b5a`（2026 年 10 月 30 日）为基准。Git 历史包含 3,832 条非合并提交和 9,489 条文件变更。静态分析选取 11 个发布标签及基准提交，共 12 个源码快照。
+[数据分析](#数据分析) · [运行与复现](#运行与复现) · [结果文件](#结果文件) · [完整报告](docs/开源软件基础课程大作业.docx)
 
-| 研究问题 | 观察结果 | 数据与图表 |
-| --- | --- | --- |
-| 提交由哪些人完成？ | 按规范作者名统计，共有 837 个不同署名。提交量前 20 名贡献者合计占 66.4%。 | [贡献分布](figures/fig_contributors.png) · [模块归属](data/module_ownership.csv) |
-| 返回值注解如何演化？ | Flask 1.1.0 的覆盖率为 0.0%，2.0.0 升至 85.7%。基准版本的 358 个函数和方法中有 355 个带返回值注解，覆盖率为 99.2%。 | [版本汇总](data/ast_summary.csv) · [结构演化图](figures/fig_ast_evolution.png) |
-| 哪些模块经常出现在候选修复中？ | 统一新旧源码路径后，`app.py` 有 141 次候选修复变更，`helpers.py` 有 62 次，`cli.py` 有 30 次。 | [模块明细](data/bug_hotspots_module.csv) · [年度热力图](figures/fig_bug_module_yearly.png) |
-| 候选修复次数与哪些指标相关？ | 在匹配的 19 个模块中，历史候选修复次数与基准版本代码行数、函数数、平均圈复杂度的 Pearson 相关系数分别为 0.775、0.427、0.371。 | [关联数据](data/bug_vs_complexity.csv) · [散点图](figures/fig_bug_vs_complexity.png) |
+## 数据分析
 
-**如何解读候选修复数**  
-关键词规则命中 856 条提交，占 22.3%。团队以固定随机种子 `42` 抽取其中 50 条进行[人工核验](data/bug_accuracy_sample.csv)，确认 20 条为真实修复，另有 30 条误判，[样本精确率](data/bug_accuracy_summary.csv)为 **40.0%**。文档、拼写和持续集成配置的修改也可能命中规则。此次抽样无法估计召回率，误判还可能影响模块排名。相关分析将历史变更次数与单个版本的结构指标配对，不能据此推断因果关系。
+分析范围为 2010 年 4 月至 2026 年 10 月，共 **3,832 条非合并提交、9,489 条文件变更**。源码分析选取从 Flask 0.12 到 3.1.3 的 11 个发布标签，加上仓库固定的基准提交 `49943b5a`，共 12 个快照。图表中的 `HEAD` 指该基准提交。
 
-## 快速开始
+### 经常出现在修复提交中的模块，代码也更复杂吗？
 
-查看[已有数据](data/)和 [10 张图表](figures/)无需运行脚本。完整复现需要 Git、Python 和 Flask 子模块的完整历史。建议使用 Python 3.12，在独立虚拟环境中安装[项目依赖](requirements.txt)。
+程序通过 `fix`、`bug`、`regression` 等关键词筛选可能修复缺陷的提交，再统一新旧目录中的文件路径。例如，`flask/app.py` 和 `src/flask/app.py` 都归入 `app.py`。下表列出[候选修复提交最多的三个模块](data/bug_hotspots_module.csv)。提交次数取自完整历史，代码行数和复杂度取自基准版本。
 
-### 1. 获取项目并准备环境
+| 核心模块 | 涉及该模块的提交 | 其中的候选修复提交 | 代码行数 | 函数平均圈复杂度 |
+| --- | ---: | ---: | ---: | ---: |
+| `app.py` | 598 | 141 | 1,280 | 3.82 |
+| `helpers.py` | 294 | 62 | 510 | 2.05 |
+| `cli.py` | 185 | 30 | 825 | 3.82 |
+
+这里用分支、循环等控制流节点估算函数的圈复杂度。`app.py` 和 `cli.py` 的平均值都约为 3.82，前者涉及的候选修复提交却是后者的 4.7 倍。理解这一差距要考虑开发历史。涉及 `app.py` 的提交总数也更多，其中还包含 Flask 早期单文件 `flask.py` 的变更。
+
+![19 个核心模块的候选修复变更次数与平均圈复杂度、代码行数的关系](figures/fig_bug_vs_complexity.png)
+
+图中每个点代表一个模块。对[能匹配到源码指标的 19 个模块](data/bug_vs_complexity.csv)，候选修复变更次数与代码行数的 Pearson 相关系数为 **0.775**，与函数平均圈复杂度的相关系数为 **0.371**。去掉右图中最显眼的 `app.py` 后，前一个系数降到 **0.402**。可见，少数大模块会明显影响整体结果，不能据此断定代码越长就越容易出错。
+
+> **这些数字能代表多少真实缺陷？** 关键词规则命中 856 条提交，占全部提交的 22.3%。从中随机抽取 50 条[逐条核验](data/bug_accuracy_sample.csv)，只有 20 条修复了功能缺陷，样本精确率为 **40.0%**。例如，`fix typo` 也会命中规则。图中的次数适合用来筛选值得进一步检查的模块，真实缺陷数量仍需结合具体改动判断。
+
+### Flask 从哪个版本开始广泛使用类型注解？
+
+在选取的快照中，返回值类型注解覆盖率有两次明显上升。第一次出现在 1.1.0 到 2.0.0 之间，第二次出现在 3.0.0 到 3.0.1 之间。
+
+| Flask 版本 | 函数与方法数 | 返回值注解覆盖率 | 平均圈复杂度 |
+| --- | ---: | ---: | ---: |
+| 1.1.0 | 326 | 0.0% | 2.49 |
+| 2.0.0 | 322 | 85.7% | 2.42 |
+| 3.0.0 | 327 | 90.5% | 2.39 |
+| 3.0.1 | 332 | 98.8% | 2.38 |
+| `49943b5a` | 358 | 99.2% | 2.37 |
+
+到基准版本，358 个函数和方法中有 355 个标明了返回值类型。同期平均圈复杂度变化较小。可在[全部版本数据](data/ast_summary.csv)中核对各项指标，或通过[模块热力图](figures/fig_ast_module_heatmap.png)查看哪些模块先完成了注解迁移。
+
+### 开发节奏和贡献者分布如何变化？
+
+![Flask 从 2010 年到 2026 年 10 月的月度非合并提交量](figures/fig_development_activity.png)
+
+按[年度统计](data/bug_trend_yearly.csv)，2010 年有 521 条非合并提交，2020 年降至 162 条，2021 年回升至 267 条，2025 年为 51 条。2026 年只统计到 10 月 30 日。提交次数反映开发频率，单次改动的规模还需结合[文件变更记录](data/file_changes.csv)判断。
+
+统一同一邮箱下的不同署名后，共得到 837 个作者名，[前 20 名贡献者](figures/fig_contributors.png)完成了 66.4% 的提交。按模块拆分后，`app.py` 提交最多的是 Armin Ronacher（226 次），`cli.py` 则是 David Lord（73 次）。[贡献者与模块关系图](figures/fig_contributor_module.png)展示了不同模块的历史贡献分布。
+
+## 运行与复现
+
+准备好 Git 和 Python 3.12，完成环境安装后，可选择用现有数据重绘图表，或从 Flask 的 Git 历史重新计算。
+
+### 安装依赖
 
 ```bash
-git clone --recurse-submodules https://github.com/NorthBridgeAthlon64/flask-evolution-analysis.git
+git clone https://github.com/NorthBridgeAthlon64/flask-evolution-analysis.git
 cd flask-evolution-analysis
 python -m venv .venv
 ```
 
-在 Windows PowerShell 中运行 `.\.venv\Scripts\Activate.ps1`，在 macOS 或 Linux 中运行 `source .venv/bin/activate`。如果克隆时未拉取子模块，在项目根目录运行 `git submodule update --init --recursive`。
+Windows PowerShell 用户运行 `.\.venv\Scripts\Activate.ps1`，macOS 或 Linux 用户运行 `source .venv/bin/activate`。激活环境后安装依赖。
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-### 2. 运行测试或复用已有数据
+### 用已有数据重绘图表
 
-以下操作无需重新采集 Flask 历史。5 个[测试文件](tests/)包含 27 个用例，覆盖 Git 日志关联、数据清洗、AST 特征、热点统计和贡献者归属。
+这条路径无需下载 Flask 源码。以下命令运行 27 个单元测试，并将 10 张图另存到 `build/figures/`，方便与仓库原图对照。
 
 ```bash
-python -m pytest tests/ -v
-python -m src.cli plot --input data --output figures
+python -m pytest tests/ -q
+python -m src.cli plot --input data --output build/figures
 ```
 
-只需重算模块统计时，可分别运行 `python -m src.cli bug --input data --sample 50` 和 `python -m src.cli contributor --input data`。修改统计结果后，再运行绘图命令更新图表。
+打开 `build/figures/fig_bug_vs_complexity.png` 查看上文的散点图。若中文显示为方框，请确认 Matplotlib 能找到微软雅黑或黑体。
 
-### 3. 复现完整分析
+### 从 Flask 的 Git 历史重新计算
 
-先核对子模块的提交号。复现报告时，第一条命令的输出应以 `49943b5a` 开头。
+完整分析需要 Flask 的历史提交和版本标签。下面的命令会检出项目固定的 Flask 子模块，并依次执行采集、清洗、源码分析、修复热点统计、贡献者分析和绘图。
 
 ```bash
-git -C flask-repo rev-parse HEAD
+git submodule update --init --recursive
+git -C flask-repo rev-parse --short=8 HEAD
 python -m src.cli all
 ```
 
-`all` 会更新 `data/` 和 `figures/` 中的文件。请保留仓库已有的中间表和人工标注，程序会按提交哈希回填匹配的标注。若更换了 Flask 版本，建议在流水线结束后重新运行 `bug` 和 `plot`，使关联分析使用最新的模块热点表。新增样本需要另行核验。
+第二条命令应输出 `49943b5a`。最后一条命令会更新 `data/` 和 `figures/`，请保留仓库自带的中间表和人工标注。程序按提交哈希回填已有标注。若更换 Flask 基准版本，需在完整运行后再执行 `python -m src.cli bug --input data --sample 50` 和 `python -m src.cli plot --input data --output figures`，让关联分析和图表读取最新的热点表。
 
-## 分析流程
+### 核对分析结果
 
-[命令行入口](src/cli.py)依次执行以下六个阶段。运行 `python -m src.cli --help` 可查看子命令，运行 `python -m src.cli ast --help` 可查看快照参数。
+在项目根目录启动 Python，运行以下代码可复算上文的相关系数，并检查单个模块对结果的影响。
 
-| 阶段 | 实现 | 主要输出 |
+```python
+import pandas as pd
+
+modules = pd.read_csv("data/bug_vs_complexity.csv")
+rest = modules[modules["module"] != "app.py"]
+
+for df in (modules, rest):
+    fixes = df["bug_fix_count"]
+    print(len(df), round(fixes.corr(df["line_count"]), 3),
+          round(fixes.corr(df["avg_complexity"]), 3))
+```
+
+输出的三列依次为模块数、与代码行数的相关系数、与平均圈复杂度的相关系数。
+
+```text
+19 0.775 0.371
+18 0.402 0.045
+```
+
+## 结果文件
+
+| 要查看的内容 | 数据 | 图表 |
 | --- | --- | --- |
-| 采集 Git 历史 | [collect_git.py](src/collect_git.py) | [提交记录](data/commits.jsonl)、[版本标签](data/tags.json) |
-| 清洗数据并识别候选修复 | [clean_data.py](src/clean_data.py) | [提交表](data/commits.csv)、[文件变更表](data/file_changes.csv) |
-| 提取 AST 指标 | [ast_analyzer.py](src/ast_analyzer.py) | [模块指标](data/ast_modules.csv)、[版本汇总](data/ast_summary.csv) |
-| 统计修复热点与相关性 | [bug_analysis.py](src/bug_analysis.py) | [年度趋势](data/bug_trend_yearly.csv)、[模块关联表](data/bug_vs_complexity.csv) |
-| 分析贡献者与模块归属 | [contributor_analysis.py](src/contributor_analysis.py) | [贡献者与模块的提交次数](data/contributor_module.csv)、[归属集中度](data/module_ownership.csv) |
-| 绘制分析图表 | [charts.py](src/plot/charts.py) | [PNG 图表](figures/) |
+| 开发活动与文件修改 | [提交明细](data/commits.csv) | [文件修改热点](figures/fig_file_hotspots.png) |
+| 版本间的代码结构变化 | [模块指标](data/ast_modules.csv) | [六项结构指标](figures/fig_ast_evolution.png) |
+| 候选修复的时间分布 | [分年模块统计](data/bug_module_yearly.csv) | [模块年度热力图](figures/fig_bug_module_yearly.png) |
+| 贡献者的模块分工 | [模块贡献占比](data/module_ownership.csv) | [贡献分布](figures/fig_contributor_module.png) |
 
-## 报告与方法
-
-- [报告文档](docs/)收录课程报告终稿、分章 Markdown 与 LaTeX 源文件。
-- [总体设计](docs/03_第3章_总体设计.md)和[架构图](report/architecture_pipeline.png)说明各阶段的输入、输出和依赖关系。
-- [详细实现](docs/04_第4章_详细实现.md)给出指标定义和计算方法。[测试与验证](docs/05_第5章_测试与验证.md)列出测试用例、人工标注规则及抽样限制。
-- 编译第 4、5 章时，进入 `docs/`，使用含 `ctex` 的 TeX 发行版连续运行两次 `xelatex 04_05_详细实现与测试.tex`，以更新交叉引用。
+[命令行入口](src/cli.py) · [单元测试](tests/) · [分析流程图](report/architecture_pipeline.png) · [详细实现](docs/04_第4章_详细实现.md) · [测试与验证](docs/05_第5章_测试与验证.md) · [LaTeX 源文件](docs/04_05_详细实现与测试.tex)
