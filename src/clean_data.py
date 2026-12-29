@@ -5,7 +5,7 @@
 
 做的事情：
   1. 加载 JSONL → DataFrame
-  2. 作者别名归一化（同一人不同 name/email）
+  2. 按作者邮箱统一同一地址下的姓名变体
   3. 生成提交级表 commits.csv 和文件级表 file_changes.csv
   4. Bug 修复提交识别（关键词 + 规则）
   5. 统一日期格式
@@ -22,7 +22,7 @@ import pandas as pd
 
 
 # ---- Bug 修复关键词 ----
-# 这些关键词出现在 subject 或 body 中时，判为疑似 Bug 修复
+# 仅检查提交标题。命中正则且未触发排除规则时，标为候选修复。
 BUG_KEYWORDS = [
     r"\bfix(?:es|ed|ing)?\b",
     r"\bbug(?:gy)?\b",
@@ -36,7 +36,7 @@ BUG_KEYWORDS = [
 ]
 BUG_PATTERN = re.compile("|".join(BUG_KEYWORDS), re.IGNORECASE)
 
-# 这些关键词出现时，明确不是 Bug 修复
+# 排除词优先于修复关键词，按小写标题中的子串匹配。
 NON_BUG_KEYWORDS = [
     "bump",
     "update",
@@ -56,9 +56,9 @@ def load_jsonl(input_path: str | Path) -> list[dict]:
 
 def normalize_authors(records: list[dict]) -> dict[str, str]:
     """
-    作者别名归一化：同一个人可能用不同的 name/email。
-    策略：按 email 域名聚类，把高频 email 作为 canonical。
-    返回 {email: canonical_name} 映射。
+    按小写化后的完整邮箱地址分组，选择各组最常用的作者名。
+
+    返回邮箱地址到规范署名的映射。同一作者使用多个邮箱时，各邮箱分别统计。
     """
     # 统计每个 email 出现的所有 name 及其频率
     email_names: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
@@ -78,11 +78,11 @@ def normalize_authors(records: list[dict]) -> dict[str, str]:
 
 
 def detect_bug_fix(subject: str) -> bool:
-    """判断一条提交是否是 Bug 修复。"""
+    """根据提交标题筛选可能的缺陷修复。"""
     if not subject:
         return False
     s = subject.lower()
-    # 先排明确的非 Bug 场景
+    # 先检查排除词
     for kw in NON_BUG_KEYWORDS:
         if kw in s:
             return False

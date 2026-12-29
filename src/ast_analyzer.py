@@ -2,7 +2,7 @@
 AST 结构分析模块
 ================
 对 Flask 仓库在不同版本（tag/commit）下的核心 Python 源码进行静态分析。
-使用标准库 `ast`，零额外依赖（除了 Git checkout）。
+用 Git 检出历史版本，以标准库 ast 解析源码，并使用 pandas 汇总指标。
 
 分析指标：
   - 模块数（.py 文件）
@@ -14,7 +14,7 @@ AST 结构分析模块
   - 带类型注解的函数占比
   - 带类型注解的参数占比
   - 公开/私有函数比例（以 _ 开头为私有）
-  - 每个函数的圈复杂度近似（基于 if/for/while/try 数量）
+  - 每个函数的圈复杂度近似（以 1 为基数，统计分支、循环、异常处理和上下文管理节点）
 """
 
 from __future__ import annotations
@@ -154,7 +154,7 @@ def _parse_func(node: ast.FunctionDef | ast.AsyncFunctionDef, *, is_method: bool
         line_start=node.lineno,
         line_end=getattr(node, "end_lineno", node.lineno),
     )
-    # 参数：跳过 self/cls
+    # 只统计 args.args 中的普通参数，排除 self 和 cls。
     args = [a for a in node.args.args if a.arg not in ("self", "cls")]
     fn.total_params = len(args)
     fn.typed_params = sum(1 for a in args if a.annotation is not None)
@@ -472,7 +472,7 @@ def main() -> None:
     module_df.to_csv(args.output + "_modules.csv", index=False, encoding="utf-8-sig")
     summary_df.to_csv(args.output + "_summary.csv", index=False, encoding="utf-8-sig")
 
-    # 也保存 JSON 快照（含详细函数列表，方便后续深挖）
+    # 同时保存各版本和模块的汇总指标，供后续跨版本比较。
     json_path = args.output + "_snapshots.json"
     with open(json_path, "w", encoding="utf-8") as f:
         json.dump([s.to_dict() for s in snapshots], f, ensure_ascii=False, indent=2)

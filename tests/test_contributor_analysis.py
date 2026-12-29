@@ -14,9 +14,9 @@ def _write_fc(tmp_path, rows):
 
 
 def test_analyze_dedup_and_ownership(tmp_path):
-    """同一提交改同一模块的多个文件只计 1 次；归属集中度取 Top1 占比。"""
+    """验证跨模块提交、路径归一化和模块内贡献占比。"""
     rows = [
-        # Alice 一次提交改了 app.py 的两个文件 → 只算 1 次
+        # Alice 在提交 c1 同时修改 app.py 和 cli.py。
         {"commit_hash": "c1", "author_name": "Alice", "path": "src/flask/app.py"},
         {"commit_hash": "c1", "author_name": "Alice", "path": "src/flask/cli.py"},
         # Alice 另一次改 app.py
@@ -42,7 +42,7 @@ def test_analyze_dedup_and_ownership(tmp_path):
     # docs/testsuite 被排除，不出现在 edges
     assert not edges["module"].isin(["docs/quickstart.rst"]).any()
 
-    # 邻接矩阵：行按总提交降序（Alice 3 > Bob 2），列按模块总提交降序（app 3 在前）
+    # Alice 和 Bob 各有 2 次独立提交；app.py 共涉及 3 次提交，排在第一列。
     assert pivot.index.tolist() == ["Alice", "Bob"]
     assert pivot.columns[0] == "app.py"  # 总提交最高的模块排第一
     assert set(pivot.columns) == {"app.py", "helpers.py", "cli.py"}

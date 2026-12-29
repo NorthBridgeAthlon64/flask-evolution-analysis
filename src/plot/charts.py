@@ -27,6 +27,7 @@ def fig_development_activity(commits: pd.DataFrame, out_dir: Path) -> str:
     """按月统计提交量（开发活动趋势）。"""
     df = commits.copy()
     df["month"] = df["author_date"].dt.to_period("M")
+    # 月均值仅覆盖有提交记录的月份。
     monthly = df.groupby("month").size().reset_index(name="commits")
     monthly["date"] = monthly["month"].dt.to_timestamp()
 
@@ -69,7 +70,7 @@ def fig_contributor_distribution(commits: pd.DataFrame, out_dir: Path) -> str:
     ax1.set_title("Top 20 贡献者提交数")
     ax1.set_xlabel("提交数")
 
-    # 右：贡献集中度（Cumeulative）
+    # 右图按提交数降序展示累计贡献占比。
     counts = df["author_name"].value_counts().values
     cumsum = counts.cumsum() / counts.sum()
     x = range(1, len(cumsum) + 1)
@@ -96,7 +97,7 @@ def fig_file_hotspots(file_changes: pd.DataFrame, out_dir: Path) -> str:
     fig, ax = plt.subplots(figsize=(10, 5))
     ax.barh(range(len(top)), top.values, color="#9b59b6")
     ax.set_yticks(range(len(top)))
-    # 简化路径显示
+    # 先按原路径统计，再缩短图中标签。新旧目录下的同名文件仍分开计数。
     labels = []
     for p in top.index:
         short = p.replace("src/flask/", "").replace("flask/", "")
@@ -410,7 +411,7 @@ def fig_contributor_module_network(
 ) -> str:
     """贡献者-模块归属网络：左=贡献者×模块邻接热力图（谁维护什么），
     右=各模块归属集中度（Top1 贡献者占比，反映 bus factor）。"""
-    # 从边权长表重建 Top-N 邻接矩阵（行/列均按总提交降序）
+    # 按各模块的提交次数之和筛选作者。同一次跨模块提交在不同模块分别计数。
     author_totals = edges.groupby("author_name")["commits"].sum().sort_values(ascending=False)
     module_totals = edges.groupby("module")["commits"].sum().sort_values(ascending=False)
     top_a = author_totals.head(10).index.tolist()

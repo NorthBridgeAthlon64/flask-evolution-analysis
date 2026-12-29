@@ -64,7 +64,7 @@ def analyze(
         aggfunc="nunique",
         fill_value=0,
     )
-    # 行按总提交降序，列按模块总提交降序，保证热力图左上最密集
+    # 作者与模块分别按独立提交数降序排列。
     pivot = pivot.reindex(index=top_a, columns=top_m).fillna(0).astype(int)
 
     # ---- 3. 模块归属集中度：每模块 Top1 贡献者占比 ----
