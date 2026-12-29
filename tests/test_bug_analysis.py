@@ -19,6 +19,7 @@ from src.bug_analysis import (
 # normalize_module
 # ---------------------------------------------------------------------------
 
+
 def test_normalize_module_merges_layouts():
     """新老布局应归一到同一模块名。"""
     assert normalize_module("src/flask/app.py") == "app.py"
@@ -55,6 +56,7 @@ def test_normalize_module_windows_path():
 # is_likely_false_positive
 # ---------------------------------------------------------------------------
 
+
 def test_fp_flag_catches_doc_typo_ci():
     assert is_likely_false_positive("fix typo in README") is True
     assert is_likely_false_positive("Fixed wording") is True
@@ -73,35 +75,65 @@ def test_fp_flag_keeps_real_bug():
 # analyze_correlation
 # ---------------------------------------------------------------------------
 
+
 def test_analyze_correlation(tmp_path: Path):
     """用临时 CSV 验证关联计算：行数/复杂度与 Bug 次数完全正相关时 r=1。"""
     # 让 line_count / total_functions / avg_complexity 三者成比例，
     # 这样 bug 与每个指标都严格线性相关，r 应等于 1.0
-    ast = pd.DataFrame([
-        {"version": "HEAD", "name": "src/flask/app.py",
-         "line_count": 300, "total_functions": 30, "avg_complexity": 3.0,
-         "avg_function_lines": 10.0},
-        {"version": "HEAD", "name": "src/flask/helpers.py",
-         "line_count": 200, "total_functions": 20, "avg_complexity": 2.0,
-         "avg_function_lines": 10.0},
-        {"version": "HEAD", "name": "src/flask/tiny.py",
-         "line_count": 100, "total_functions": 10, "avg_complexity": 1.0,
-         "avg_function_lines": 10.0},
-        # 非 HEAD 版本应被忽略
-        {"version": "3.0.0", "name": "src/flask/app.py",
-         "line_count": 900, "total_functions": 28, "avg_complexity": 3.0,
-         "avg_function_lines": 32.0},
-        # 无函数的模块应被过滤
-        {"version": "HEAD", "name": "src/flask/typing.py",
-         "line_count": 63, "total_functions": 0, "avg_complexity": 0.0,
-         "avg_function_lines": 0.0},
-    ])
-    bug = pd.DataFrame([
-        {"module": "app.py", "bug_fix_count": 90, "bug_fix_commits": 80},
-        {"module": "helpers.py", "bug_fix_count": 60, "bug_fix_commits": 50},
-        {"module": "tiny.py", "bug_fix_count": 30, "bug_fix_commits": 25},
-        {"module": "typing.py", "bug_fix_count": 5, "bug_fix_commits": 5},
-    ])
+    ast = pd.DataFrame(
+        [
+            {
+                "version": "HEAD",
+                "name": "src/flask/app.py",
+                "line_count": 300,
+                "total_functions": 30,
+                "avg_complexity": 3.0,
+                "avg_function_lines": 10.0,
+            },
+            {
+                "version": "HEAD",
+                "name": "src/flask/helpers.py",
+                "line_count": 200,
+                "total_functions": 20,
+                "avg_complexity": 2.0,
+                "avg_function_lines": 10.0,
+            },
+            {
+                "version": "HEAD",
+                "name": "src/flask/tiny.py",
+                "line_count": 100,
+                "total_functions": 10,
+                "avg_complexity": 1.0,
+                "avg_function_lines": 10.0,
+            },
+            # 非 HEAD 版本应被忽略
+            {
+                "version": "3.0.0",
+                "name": "src/flask/app.py",
+                "line_count": 900,
+                "total_functions": 28,
+                "avg_complexity": 3.0,
+                "avg_function_lines": 32.0,
+            },
+            # 无函数的模块应被过滤
+            {
+                "version": "HEAD",
+                "name": "src/flask/typing.py",
+                "line_count": 63,
+                "total_functions": 0,
+                "avg_complexity": 0.0,
+                "avg_function_lines": 0.0,
+            },
+        ]
+    )
+    bug = pd.DataFrame(
+        [
+            {"module": "app.py", "bug_fix_count": 90, "bug_fix_commits": 80},
+            {"module": "helpers.py", "bug_fix_count": 60, "bug_fix_commits": 50},
+            {"module": "tiny.py", "bug_fix_count": 30, "bug_fix_commits": 25},
+            {"module": "typing.py", "bug_fix_count": 5, "bug_fix_commits": 5},
+        ]
+    )
     ast.to_csv(tmp_path / "ast_modules.csv", index=False)
     bug.to_csv(tmp_path / "bug_hotspots_module.csv", index=False)
 

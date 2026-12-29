@@ -48,6 +48,7 @@ def cmd_all(args: argparse.Namespace) -> None:
     cg.write_jsonl(commits, data_dir / "commits.jsonl")
     tags = cg.collect_tags(repo)
     import json
+
     (data_dir / "tags.json").write_text(
         json.dumps(tags, ensure_ascii=False, indent=2), encoding="utf-8"
     )
@@ -105,8 +106,7 @@ def build_parser() -> argparse.ArgumentParser:
     # all
     p_all = sub.add_parser("all", help="一键跑完整流水线")
     p_all.add_argument("--repo", default="flask-repo", help="Flask 仓库路径")
-    p_all.add_argument("--tags", default=DEFAULT_TAGS,
-                        help="逗号分隔的版本 refs")
+    p_all.add_argument("--tags", default=DEFAULT_TAGS, help="逗号分隔的版本 refs")
 
     # collect
     p_collect = sub.add_parser("collect", help="Git 历史采集")

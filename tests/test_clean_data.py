@@ -13,6 +13,7 @@ from src.clean_data import detect_bug_fix, normalize_authors, clean
 # detect_bug_fix
 # ---------------------------------------------------------------------------
 
+
 def test_detect_bug_fix_true_positives():
     """命中关键词的真实 Bug 修复应被判为 True。"""
     subjects = [
@@ -55,6 +56,7 @@ def test_detect_bug_fix_typo_still_detected():
 # normalize_authors
 # ---------------------------------------------------------------------------
 
+
 def test_normalize_authors_picks_most_frequent_name():
     """同一 email 多个 name 时，选出现次数最多的作为规范名。"""
     records = [
@@ -69,15 +71,18 @@ def test_normalize_authors_picks_most_frequent_name():
 
 
 def test_normalize_authors_email_lowercased():
-    mapping = normalize_authors([
-        {"author_email": "A@Example.COM", "author_name": "Alice"},
-    ])
+    mapping = normalize_authors(
+        [
+            {"author_email": "A@Example.COM", "author_name": "Alice"},
+        ]
+    )
     assert "a@example.com" in mapping
 
 
 # ---------------------------------------------------------------------------
 # clean
 # ---------------------------------------------------------------------------
+
 
 def _sample_records():
     return [

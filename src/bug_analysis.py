@@ -40,7 +40,7 @@ def normalize_module(path: str) -> str | None:
     rel = None
     for pre in ["src/flask/", "flask/"]:
         if p.startswith(pre):
-            rel = p[len(pre):]
+            rel = p[len(pre) :]
             break
     if rel is None:
         return None  # 不在 flask 包内
@@ -56,14 +56,30 @@ def normalize_module(path: str) -> str | None:
 
 # ---- 疑似误判关键词（文档/拼写/CI/格式类，非真实代码 Bug）----
 FALSE_POSITIVE_PATTERNS = [
-    r"\btypo\b", r"\bwording\b", r"\bdoc(s|umentation)?\b",
-    r"\bgrammar\b", r"\bspelling\b", r"\bpunctuation\b",
-    r"\bchangelog\b", r"\bchanges\.rst\b",
-    r"\bci\b", r"\bgithub actions?\b", r"\bworkflow\b",
-    r"\bpre-?commit\b", r"\brelease action\b", r"\bcache key\b",
-    r"\bformatting\b", r"\bformat\b", r"\bstyle\b", r"\blint\b",
-    r"\bbump version\b", r"\bbump\b", r"\bversion\b",
-    r"\bdependabot\b", r"\bpip\b", r"\brequirements\b",
+    r"\btypo\b",
+    r"\bwording\b",
+    r"\bdoc(s|umentation)?\b",
+    r"\bgrammar\b",
+    r"\bspelling\b",
+    r"\bpunctuation\b",
+    r"\bchangelog\b",
+    r"\bchanges\.rst\b",
+    r"\bci\b",
+    r"\bgithub actions?\b",
+    r"\bworkflow\b",
+    r"\bpre-?commit\b",
+    r"\brelease action\b",
+    r"\bcache key\b",
+    r"\bformatting\b",
+    r"\bformat\b",
+    r"\bstyle\b",
+    r"\blint\b",
+    r"\bbump version\b",
+    r"\bbump\b",
+    r"\bversion\b",
+    r"\bdependabot\b",
+    r"\bpip\b",
+    r"\brequirements\b",
 ]
 FP_REGEX = re.compile("|".join(FALSE_POSITIVE_PATTERNS), re.IGNORECASE)
 
@@ -86,8 +102,7 @@ def analyze(data_dir: str | Path = "data", sample_size: int = 50) -> dict[str, p
     # ---- 1. 文件级 Bug 热点（全仓库，不过滤）----
     file_hot = (
         bug_fc.groupby("path")
-        .agg(bug_fix_count=("commit_hash", "count"),
-             bug_fix_commits=("commit_hash", "nunique"))
+        .agg(bug_fix_count=("commit_hash", "count"), bug_fix_commits=("commit_hash", "nunique"))
         .reset_index()
         .sort_values("bug_fix_count", ascending=False)
         .reset_index(drop=True)
@@ -97,8 +112,7 @@ def analyze(data_dir: str | Path = "data", sample_size: int = 50) -> dict[str, p
     core = bug_fc[bug_fc["module"].notna()].copy()
     module_hot = (
         core.groupby("module")
-        .agg(bug_fix_count=("commit_hash", "count"),
-             bug_fix_commits=("commit_hash", "nunique"))
+        .agg(bug_fix_count=("commit_hash", "count"), bug_fix_commits=("commit_hash", "nunique"))
         .reset_index()
         .sort_values("bug_fix_count", ascending=False)
         .reset_index(drop=True)
@@ -108,17 +122,14 @@ def analyze(data_dir: str | Path = "data", sample_size: int = 50) -> dict[str, p
     yearly = (
         commits.assign(year=commits["author_date"].dt.year)
         .groupby("year")
-        .agg(total_commits=("commit_hash", "size"),
-             bug_fixes=("is_bug_fix", "sum"))
+        .agg(total_commits=("commit_hash", "size"), bug_fixes=("is_bug_fix", "sum"))
         .reset_index()
     )
     yearly["bug_ratio"] = (yearly["bug_fixes"] / yearly["total_commits"] * 100).round(1)
 
     # 核心源码模块的年度趋势
     core_yearly = (
-        core.groupby(["year", "module"])
-        .agg(bug_fix_count=("commit_hash", "count"))
-        .reset_index()
+        core.groupby(["year", "module"]).agg(bug_fix_count=("commit_hash", "count")).reset_index()
     )
 
     # ---- 4. 模块×年份热力图（Top N 模块 × 年份）----
@@ -149,8 +160,7 @@ def analyze(data_dir: str | Path = "data", sample_size: int = 50) -> dict[str, p
                 labeled = labeled.dropna(subset=["human_label"]).set_index("commit_hash")
                 for col in ["human_label", "note"]:
                     if col in labeled.columns:
-                        sample[col] = sample["commit_hash"].map(
-                            labeled[col]).fillna(sample[col])
+                        sample[col] = sample["commit_hash"].map(labeled[col]).fillna(sample[col])
         except Exception:
             pass  # 旧文件损坏时忽略，不阻断流水线
 
@@ -177,7 +187,7 @@ def _normalize_ast_module(name: str) -> str | None:
     p = str(name).replace("\\", "/")
     for pre in ["src/flask/", "flask/"]:
         if p.startswith(pre):
-            return p[len(pre):]
+            return p[len(pre) :]
     return None
 
 
@@ -198,9 +208,11 @@ def analyze_correlation(data_dir: str | Path = "data") -> pd.DataFrame:
     ast_head = ast_head[ast_head["total_functions"] > 0]
 
     merged = bug.merge(
-        ast_head[["module", "line_count", "total_functions", "avg_complexity",
-                  "avg_function_lines"]],
-        on="module", how="inner",
+        ast_head[
+            ["module", "line_count", "total_functions", "avg_complexity", "avg_function_lines"]
+        ],
+        on="module",
+        how="inner",
     )
 
     # Pearson 相关系数
@@ -218,11 +230,21 @@ def save(result: dict, data_dir: str | Path = "data") -> None:
     data_dir = Path(data_dir).resolve()
     data_dir.mkdir(parents=True, exist_ok=True)
 
-    result["file_hotspots"].to_csv(data_dir / "bug_hotspots_file.csv", index=False, encoding="utf-8-sig")
-    result["module_hotspots"].to_csv(data_dir / "bug_hotspots_module.csv", index=False, encoding="utf-8-sig")
-    result["yearly_trend"].to_csv(data_dir / "bug_trend_yearly.csv", index=False, encoding="utf-8-sig")
-    result["module_yearly"].to_csv(data_dir / "bug_module_yearly.csv", index=False, encoding="utf-8-sig")
-    result["heatmap"].to_csv(data_dir / "bug_module_yearly_heatmap.csv", index=False, encoding="utf-8-sig")
+    result["file_hotspots"].to_csv(
+        data_dir / "bug_hotspots_file.csv", index=False, encoding="utf-8-sig"
+    )
+    result["module_hotspots"].to_csv(
+        data_dir / "bug_hotspots_module.csv", index=False, encoding="utf-8-sig"
+    )
+    result["yearly_trend"].to_csv(
+        data_dir / "bug_trend_yearly.csv", index=False, encoding="utf-8-sig"
+    )
+    result["module_yearly"].to_csv(
+        data_dir / "bug_module_yearly.csv", index=False, encoding="utf-8-sig"
+    )
+    result["heatmap"].to_csv(
+        data_dir / "bug_module_yearly_heatmap.csv", index=False, encoding="utf-8-sig"
+    )
     acc = result["accuracy_sample"]
     acc.to_csv(data_dir / "bug_accuracy_sample.csv", index=False, encoding="utf-8-sig")
 
@@ -232,21 +254,26 @@ def save(result: dict, data_dir: str | Path = "data") -> None:
         if len(labeled):
             tp = int((labeled["human_label"] == "TP").sum())
             fp = int((labeled["human_label"] == "FP").sum())
-            summary = pd.DataFrame([{
-                "sample_size": len(labeled),
-                "true_positive": tp,
-                "false_positive": fp,
-                "precision": round(tp / len(labeled), 4),
-                "labeling_criteria": (
-                    "TP=修复Flask运行时或测试代码的真实功能缺陷；"
-                    "FP=typo/文档/CI/格式化/changelog/非缺陷开发提交"
-                ),
-            }])
-            summary.to_csv(data_dir / "bug_accuracy_summary.csv",
-                           index=False, encoding="utf-8-sig")
+            summary = pd.DataFrame(
+                [
+                    {
+                        "sample_size": len(labeled),
+                        "true_positive": tp,
+                        "false_positive": fp,
+                        "precision": round(tp / len(labeled), 4),
+                        "labeling_criteria": (
+                            "TP=修复Flask运行时或测试代码的真实功能缺陷；"
+                            "FP=typo/文档/CI/格式化/changelog/非缺陷开发提交"
+                        ),
+                    }
+                ]
+            )
+            summary.to_csv(data_dir / "bug_accuracy_summary.csv", index=False, encoding="utf-8-sig")
 
     if "correlation" in result:
-        result["correlation"].to_csv(data_dir / "bug_vs_complexity.csv", index=False, encoding="utf-8-sig")
+        result["correlation"].to_csv(
+            data_dir / "bug_vs_complexity.csv", index=False, encoding="utf-8-sig"
+        )
 
 
 def main() -> None:

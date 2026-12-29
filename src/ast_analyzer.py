@@ -31,15 +31,15 @@ from dataclasses import dataclass, asdict, field
 @dataclass
 class FuncInfo:
     name: str
-    is_method: bool = False          # 是否在 class 内
+    is_method: bool = False  # 是否在 class 内
     is_async: bool = False
-    is_private: bool = False         # name 以 _ 开头
+    is_private: bool = False  # name 以 _ 开头
     has_return_annotation: bool = False
-    total_params: int = 0            # 参数总数（不含 self/cls）
-    typed_params: int = 0            # 带注解的参数数（不含 self/cls）
+    total_params: int = 0  # 参数总数（不含 self/cls）
+    typed_params: int = 0  # 带注解的参数数（不含 self/cls）
     line_start: int = 0
     line_end: int = 0
-    complexity: int = 1              # 圈复杂度近似
+    complexity: int = 1  # 圈复杂度近似
 
 
 @dataclass
@@ -51,17 +51,17 @@ class ClassInfo:
 
 @dataclass
 class ModuleInfo:
-    name: str                         # 相对路径
-    line_count: int = 0               # 代码行数（非空非注释）
+    name: str  # 相对路径
+    line_count: int = 0  # 代码行数（非空非注释）
     total_classes: int = 0
-    total_functions: int = 0           # 模块级函数 + 方法
+    total_functions: int = 0  # 模块级函数 + 方法
     classes: list[ClassInfo] = field(default_factory=list)
     functions: list[FuncInfo] = field(default_factory=list)
 
 
 @dataclass
 class Snapshot:
-    version: str                      # tag 名或 commit hash
+    version: str  # tag 名或 commit hash
     commit_hash: str = ""
     date: str = ""
     modules: list[ModuleInfo] = field(default_factory=list)
@@ -93,9 +93,7 @@ def _module_to_dict(m: ModuleInfo) -> dict:
         "async_functions": async_fns,
         "return_annotation_ratio": typed_ret / len(fns) if fns else 0.0,
         "param_annotation_ratio": typed_params / total_params if total_params else 0.0,
-        "avg_function_lines": _safe_avg(
-            [f.line_end - f.line_start + 1 for f in fns]
-        ),
+        "avg_function_lines": _safe_avg([f.line_end - f.line_start + 1 for f in fns]),
         "avg_param_count": _safe_avg([f.total_params for f in fns]),
         "avg_complexity": _safe_avg([f.complexity for f in fns]),
         "private_function_ratio": sum(1 for f in fns if f.is_private) / len(fns) if fns else 0.0,
@@ -110,8 +108,10 @@ def _safe_avg(xs: list[float]) -> float:
 # AST 解析器
 # ---------------------------------------------------------------------------
 
+
 class _ComplexityVisitor(ast.NodeVisitor):
     """统计圈复杂度近似：if/for/while/except/with 各 +1。"""
+
     def __init__(self) -> None:
         self.count = 1  # 基础路径
 
@@ -201,8 +201,18 @@ def count_code_lines(source: str) -> int:
 
 # 默认分析的版本顺序（按时间）
 VERSION_ORDER = [
-    "0.12", "1.0", "1.1.0", "2.0.0", "2.1.0", "2.2.0",
-    "2.3.0", "3.0.0", "3.0.1", "3.1.0", "3.1.3", "HEAD",
+    "0.12",
+    "1.0",
+    "1.1.0",
+    "2.0.0",
+    "2.1.0",
+    "2.2.0",
+    "2.3.0",
+    "3.0.0",
+    "3.0.1",
+    "3.1.0",
+    "3.1.3",
+    "HEAD",
 ]
 
 
@@ -211,7 +221,7 @@ def _normalize_module_name(name: str) -> str:
     p = str(name).replace("\\", "/")
     for pre in ["src/flask/", "flask/"]:
         if p.startswith(pre):
-            return p[len(pre):]
+            return p[len(pre) :]
     return p
 
 
@@ -264,6 +274,7 @@ def modules_to_pivot(
 # Git + 快照构建
 # ---------------------------------------------------------------------------
 
+
 def _run_git(repo_path: Path, args: list[str]) -> str:
     result = subprocess.run(
         ["git", *args],
@@ -312,8 +323,8 @@ def build_snapshot(
     try:
         # 自动检测 flask 包的实际位置（新旧布局兼容）
         candidate_dirs = [
-            worktree / "src" / "flask",   # 新布局: src/flask/
-            worktree / "flask",           # 旧布局: flask/
+            worktree / "src" / "flask",  # 新布局: src/flask/
+            worktree / "flask",  # 旧布局: flask/
         ]
         src_root = None
         for c in candidate_dirs:
@@ -356,6 +367,7 @@ def build_snapshot(
         try:
             _run_git(repo_path, ["worktree", "remove", "--force", str(worktree)])
             import shutil
+
             shutil.rmtree(tmpdir, ignore_errors=True)
         except Exception:
             pass
@@ -372,6 +384,7 @@ def snapshots_to_dataframe(snapshots: list[Snapshot]) -> pd.DataFrame:
             row.update(md)
             rows.append(row)
     import pandas as pd
+
     return pd.DataFrame(rows)
 
 
@@ -381,8 +394,9 @@ def snapshots_to_summary(snapshots: list[Snapshot]) -> pd.DataFrame:
     for snap in snapshots:
         d = snap.to_dict()
         total_fns = d["total_functions"]
-        total_params = sum(m["param_annotation_ratio"] * m.get("avg_param_count", 0) * 0
-                          for m in d["modules"])  # 占位，下面重算
+        total_params = sum(
+            m["param_annotation_ratio"] * m.get("avg_param_count", 0) * 0 for m in d["modules"]
+        )  # 占位，下面重算
 
         # 聚合版本级指标
         all_fns = []
@@ -391,27 +405,32 @@ def snapshots_to_summary(snapshots: list[Snapshot]) -> pd.DataFrame:
             for c in m.classes:
                 all_fns.extend(c.methods)
 
-        rows.append({
-            "version": snap.version,
-            "commit_hash": snap.commit_hash[:8],
-            "date": snap.date,
-            "modules": len(snap.modules),
-            "total_lines": d["total_lines"],
-            "total_classes": d["total_classes"],
-            "total_functions": total_fns,
-            "async_functions": sum(1 for f in all_fns if f.is_async),
-            "return_annotation_ratio": round(
-                sum(1 for f in all_fns if f.has_return_annotation) / len(all_fns), 3
-            ) if all_fns else 0.0,
-            "private_function_ratio": round(
-                sum(1 for f in all_fns if f.is_private) / len(all_fns), 3
-            ) if all_fns else 0.0,
-            "avg_function_lines": _safe_avg(
-                [f.line_end - f.line_start + 1 for f in all_fns]
-            ),
-            "avg_complexity": _safe_avg([f.complexity for f in all_fns]),
-        })
+        rows.append(
+            {
+                "version": snap.version,
+                "commit_hash": snap.commit_hash[:8],
+                "date": snap.date,
+                "modules": len(snap.modules),
+                "total_lines": d["total_lines"],
+                "total_classes": d["total_classes"],
+                "total_functions": total_fns,
+                "async_functions": sum(1 for f in all_fns if f.is_async),
+                "return_annotation_ratio": round(
+                    sum(1 for f in all_fns if f.has_return_annotation) / len(all_fns), 3
+                )
+                if all_fns
+                else 0.0,
+                "private_function_ratio": round(
+                    sum(1 for f in all_fns if f.is_private) / len(all_fns), 3
+                )
+                if all_fns
+                else 0.0,
+                "avg_function_lines": _safe_avg([f.line_end - f.line_start + 1 for f in all_fns]),
+                "avg_complexity": _safe_avg([f.complexity for f in all_fns]),
+            }
+        )
     import pandas as pd
+
     return pd.DataFrame(rows)
 
 
@@ -419,13 +438,15 @@ def snapshots_to_summary(snapshots: list[Snapshot]) -> pd.DataFrame:
 # CLI
 # ---------------------------------------------------------------------------
 
+
 def main() -> None:
     import argparse
 
     parser = argparse.ArgumentParser(description="AST 结构分析")
     parser.add_argument("--repo", required=True, help="Flask 仓库路径")
-    parser.add_argument("--tags", required=True,
-                        help="用逗号分隔的版本 ref，如 0.12.0,1.0,2.0.0,3.0.0,HEAD")
+    parser.add_argument(
+        "--tags", required=True, help="用逗号分隔的版本 ref，如 0.12.0,1.0,2.0.0,3.0.0,HEAD"
+    )
     parser.add_argument("--output", required=True, help="输出 CSV 路径前缀")
     args = parser.parse_args()
 
@@ -435,10 +456,12 @@ def main() -> None:
     for ref in refs:
         print(f"[ast] 分析 {ref} ...")
         snap = build_snapshot(args.repo, ref)
-        print(f"  → {snap.to_dict()['total_modules']} 模块, "
-              f"{snap.to_dict()['total_functions']} 函数, "
-              f"{snap.to_dict()['total_classes']} 类, "
-              f"{snap.to_dict()['total_lines']} 行")
+        print(
+            f"  → {snap.to_dict()['total_modules']} 模块, "
+            f"{snap.to_dict()['total_functions']} 函数, "
+            f"{snap.to_dict()['total_classes']} 类, "
+            f"{snap.to_dict()['total_lines']} 行"
+        )
         snapshots.append(snap)
 
     module_df = snapshots_to_dataframe(snapshots)

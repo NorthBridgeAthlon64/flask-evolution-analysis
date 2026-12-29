@@ -37,8 +37,13 @@ def fig_development_activity(commits: pd.DataFrame, out_dir: Path) -> str:
     ax.set_ylabel("提交数")
     ax.xaxis.set_major_locator(mdates.YearLocator())
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
-    ax.axhline(monthly["commits"].mean(), color="red", ls="--", lw=1,
-               label=f"月均值 {monthly['commits'].mean():.0f}")
+    ax.axhline(
+        monthly["commits"].mean(),
+        color="red",
+        ls="--",
+        lw=1,
+        label=f"月均值 {monthly['commits'].mean():.0f}",
+    )
     ax.legend()
     plt.tight_layout()
 
@@ -112,10 +117,14 @@ def fig_bug_fix_trend(commits: pd.DataFrame, out_dir: Path) -> str:
     """Bug 修复提交占比趋势。"""
     df = commits.copy()
     df["year"] = df["author_date"].dt.year
-    yearly = df.groupby("year").agg(
-        total=("commit_hash", "size"),
-        bug_fixes=("is_bug_fix", "sum"),
-    ).reset_index()
+    yearly = (
+        df.groupby("year")
+        .agg(
+            total=("commit_hash", "size"),
+            bug_fixes=("is_bug_fix", "sum"),
+        )
+        .reset_index()
+    )
     yearly["ratio"] = yearly["bug_fixes"] / yearly["total"] * 100
 
     fig, ax1 = plt.subplots(figsize=(10, 4))
@@ -126,8 +135,9 @@ def fig_bug_fix_trend(commits: pd.DataFrame, out_dir: Path) -> str:
     ax1.tick_params(axis="y", labelcolor="#7f8c8d")
 
     ax2 = ax1.twinx()
-    ax2.plot(yearly["year"], yearly["ratio"], color="#e74c3c", marker="o", lw=2,
-             label="Bug 修复占比")
+    ax2.plot(
+        yearly["year"], yearly["ratio"], color="#e74c3c", marker="o", lw=2, label="Bug 修复占比"
+    )
     ax2.set_ylabel("Bug 修复占比 (%)", color="#e74c3c")
     ax2.tick_params(axis="y", labelcolor="#e74c3c")
 
@@ -163,7 +173,8 @@ def fig_ast_evolution(summary: pd.DataFrame, out_dir: Path) -> str:
     ax.plot(xs, df["total_functions"], marker="o", color="#2ecc71", lw=2, label="函数")
     ax.plot(xs, df["total_classes"], marker="s", color="#e67e22", lw=2, label="类")
     ax.set_title("函数/类数量")
-    ax.set_xticks(xs); ax.set_xticklabels(labels, rotation=30)
+    ax.set_xticks(xs)
+    ax.set_xticklabels(labels, rotation=30)
     ax.legend()
 
     # 3. 类型注解覆盖率（核心发现！）
@@ -171,30 +182,40 @@ def fig_ast_evolution(summary: pd.DataFrame, out_dir: Path) -> str:
     ax.plot(xs, df["return_annotation_ratio"] * 100, marker="o", color="#e74c3c", lw=2)
     ax.set_title("返回值类型注解覆盖率")
     ax.set_ylabel("覆盖率 (%)")
-    ax.set_xticks(xs); ax.set_xticklabels(labels, rotation=30)
+    ax.set_xticks(xs)
+    ax.set_xticklabels(labels, rotation=30)
     # 标注关键节点
     for i, v in enumerate(df["return_annotation_ratio"]):
-        ax.annotate(f"{v*100:.0f}%", (xs[i], v*100), textcoords="offset points",
-                    xytext=(0, 10), ha="center", fontsize=9)
+        ax.annotate(
+            f"{v * 100:.0f}%",
+            (xs[i], v * 100),
+            textcoords="offset points",
+            xytext=(0, 10),
+            ha="center",
+            fontsize=9,
+        )
 
     # 4. 平均函数长度
     ax = axes[1, 0]
     ax.bar(xs, df["avg_function_lines"], color="#9b59b6")
     ax.set_title("平均函数长度（行数）")
-    ax.set_xticks(xs); ax.set_xticklabels(labels, rotation=30)
+    ax.set_xticks(xs)
+    ax.set_xticklabels(labels, rotation=30)
 
     # 5. 平均圈复杂度
     ax = axes[1, 1]
     ax.plot(xs, df["avg_complexity"], marker="o", color="#1abc9c", lw=2)
     ax.set_title("平均圈复杂度")
-    ax.set_xticks(xs); ax.set_xticklabels(labels, rotation=30)
+    ax.set_xticks(xs)
+    ax.set_xticklabels(labels, rotation=30)
 
     # 6. 私有函数比例
     ax = axes[1, 2]
     ax.plot(xs, df["private_function_ratio"] * 100, marker="o", color="#f39c12", lw=2)
     ax.set_title("私有函数占比")
     ax.set_ylabel("占比 (%)")
-    ax.set_xticks(xs); ax.set_xticklabels(labels, rotation=30)
+    ax.set_xticks(xs)
+    ax.set_xticklabels(labels, rotation=30)
 
     plt.tight_layout()
     out = out_dir / "fig_ast_evolution.png"
@@ -209,8 +230,9 @@ def fig_bug_module_hotspots(module_hotspots: pd.DataFrame, out_dir: Path) -> str
     df = df.sort_values("bug_fix_count", ascending=True)  # 水平图从下往上
 
     fig, ax = plt.subplots(figsize=(10, 6))
-    colors = ["#c0392b" if v >= 30 else "#e67e22" if v >= 15 else "#f39c12"
-              for v in df["bug_fix_count"]]
+    colors = [
+        "#c0392b" if v >= 30 else "#e67e22" if v >= 15 else "#f39c12" for v in df["bug_fix_count"]
+    ]
     ax.barh(range(len(df)), df["bug_fix_count"], color=colors)
     ax.set_yticks(range(len(df)))
     ax.set_yticklabels(df["module"], fontsize=10)
@@ -247,8 +269,9 @@ def fig_bug_module_yearly_heatmap(heatmap_df: pd.DataFrame, out_dir: Path) -> st
         for j in range(len(df.columns)):
             val = int(df.values[i, j])
             color = "white" if val > df.values.max() * 0.6 else "black"
-            ax.text(j, i, str(val) if val > 0 else "", ha="center", va="center",
-                    fontsize=8, color=color)
+            ax.text(
+                j, i, str(val) if val > 0 else "", ha="center", va="center", fontsize=8, color=color
+            )
     fig.colorbar(im, ax=ax, label="Bug 修复次数")
     plt.tight_layout()
 
@@ -266,8 +289,14 @@ def fig_bug_vs_complexity(corr_df: pd.DataFrame, out_dir: Path) -> str:
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 5))
 
     # 左：Bug次数 vs 平均复杂度
-    ax1.scatter(df["avg_complexity"], df["bug_fix_count"],
-                s=df["line_count"] / 5, alpha=0.6, color="#8e44ad", edgecolors="white")
+    ax1.scatter(
+        df["avg_complexity"],
+        df["bug_fix_count"],
+        s=df["line_count"] / 5,
+        alpha=0.6,
+        color="#8e44ad",
+        edgecolors="white",
+    )
     # 回归线
     z = np.polyfit(df["avg_complexity"], df["bug_fix_count"], 1)
     xline = np.linspace(df["avg_complexity"].min(), df["avg_complexity"].max(), 50)
@@ -277,12 +306,23 @@ def fig_bug_vs_complexity(corr_df: pd.DataFrame, out_dir: Path) -> str:
     ax1.set_xlabel("平均圈复杂度")
     ax1.set_ylabel("Bug 修复次数")
     for _, row in df.head(6).iterrows():
-        ax1.annotate(row["module"], (row["avg_complexity"], row["bug_fix_count"]),
-                     textcoords="offset points", xytext=(5, 5), fontsize=8)
+        ax1.annotate(
+            row["module"],
+            (row["avg_complexity"], row["bug_fix_count"]),
+            textcoords="offset points",
+            xytext=(5, 5),
+            fontsize=8,
+        )
 
     # 右：Bug次数 vs 代码行数
-    ax2.scatter(df["line_count"], df["bug_fix_count"],
-                s=df["total_functions"] * 8, alpha=0.6, color="#16a085", edgecolors="white")
+    ax2.scatter(
+        df["line_count"],
+        df["bug_fix_count"],
+        s=df["total_functions"] * 8,
+        alpha=0.6,
+        color="#16a085",
+        edgecolors="white",
+    )
     z2 = np.polyfit(df["line_count"], df["bug_fix_count"], 1)
     xline2 = np.linspace(df["line_count"].min(), df["line_count"].max(), 50)
     ax2.plot(xline2, np.polyval(z2, xline2), "r--", lw=1, alpha=0.7)
@@ -291,8 +331,13 @@ def fig_bug_vs_complexity(corr_df: pd.DataFrame, out_dir: Path) -> str:
     ax2.set_xlabel("代码行数")
     ax2.set_ylabel("Bug 修复次数")
     for _, row in df.head(6).iterrows():
-        ax2.annotate(row["module"], (row["line_count"], row["bug_fix_count"]),
-                     textcoords="offset points", xytext=(5, 5), fontsize=8)
+        ax2.annotate(
+            row["module"],
+            (row["line_count"], row["bug_fix_count"]),
+            textcoords="offset points",
+            xytext=(5, 5),
+            fontsize=8,
+        )
 
     fig.suptitle("Flask 核心模块：Bug 修复频率与代码结构指标的关联", fontsize=13)
     plt.tight_layout()
@@ -311,8 +356,9 @@ def fig_ast_module_heatmap(ast_modules_df: pd.DataFrame, out_dir: Path) -> str:
     row_order = pivot_c.index.tolist()
     pivot_a = pivot_a.reindex(row_order)
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16, max(5, len(row_order) * 0.55)),
-                                    gridspec_kw={"width_ratios": [1, 1.25]})
+    fig, (ax1, ax2) = plt.subplots(
+        1, 2, figsize=(16, max(5, len(row_order) * 0.55)), gridspec_kw={"width_ratios": [1, 1.25]}
+    )
 
     # ---- 左：平均复杂度 ----
     cmap1 = plt.cm.YlOrRd.copy()
@@ -347,7 +393,7 @@ def fig_ast_module_heatmap(ast_modules_df: pd.DataFrame, out_dir: Path) -> str:
             v = data_a[i, j]
             if not np.isnan(v):
                 color = "white" if v > 0.55 else "black"
-                ax2.text(j, i, f"{v*100:.0f}%", ha="center", va="center", fontsize=8, color=color)
+                ax2.text(j, i, f"{v * 100:.0f}%", ha="center", va="center", fontsize=8, color=color)
     fig.colorbar(im2, ax=ax2, shrink=0.8, label="注解覆盖率")
 
     fig.suptitle("Flask 核心模块 AST 指标跨版本演化热力图", fontsize=14, y=1.01)
@@ -359,8 +405,9 @@ def fig_ast_module_heatmap(ast_modules_df: pd.DataFrame, out_dir: Path) -> str:
     return str(out)
 
 
-def fig_contributor_module_network(edges: pd.DataFrame, ownership: pd.DataFrame,
-                                    out_dir: Path) -> str:
+def fig_contributor_module_network(
+    edges: pd.DataFrame, ownership: pd.DataFrame, out_dir: Path
+) -> str:
     """贡献者-模块归属网络：左=贡献者×模块邻接热力图（谁维护什么），
     右=各模块归属集中度（Top1 贡献者占比，反映 bus factor）。"""
     # 从边权长表重建 Top-N 邻接矩阵（行/列均按总提交降序）
@@ -368,13 +415,12 @@ def fig_contributor_module_network(edges: pd.DataFrame, ownership: pd.DataFrame,
     module_totals = edges.groupby("module")["commits"].sum().sort_values(ascending=False)
     top_a = author_totals.head(10).index.tolist()
     top_m = module_totals.head(12).index.tolist()
-    pivot = edges.pivot_table(
-        index="author_name", columns="module", values="commits", fill_value=0)
+    pivot = edges.pivot_table(index="author_name", columns="module", values="commits", fill_value=0)
     pivot = pivot.reindex(index=top_a, columns=top_m).fillna(0).astype(int)
 
     fig, (ax1, ax2) = plt.subplots(
-        1, 2, figsize=(16, max(5, len(top_a) * 0.62)),
-        gridspec_kw={"width_ratios": [1.35, 1]})
+        1, 2, figsize=(16, max(5, len(top_a) * 0.62)), gridspec_kw={"width_ratios": [1.35, 1]}
+    )
 
     # ---- 左：贡献者 × 模块 邻接热力图 ----
     cmap = plt.cm.YlOrRd.copy()
@@ -398,8 +444,9 @@ def fig_contributor_module_network(edges: pd.DataFrame, ownership: pd.DataFrame,
     # ---- 右：模块归属集中度（Top1 贡献者占比）----
     own = ownership.head(12).copy()
     own = own.sort_values("top_share_pct", ascending=True)  # 水平条形从下往上
-    colors = ["#c0392b" if v >= 50 else "#e67e22" if v >= 35 else "#27ae60"
-              for v in own["top_share_pct"]]
+    colors = [
+        "#c0392b" if v >= 50 else "#e67e22" if v >= 35 else "#27ae60" for v in own["top_share_pct"]
+    ]
     ax2.barh(range(len(own)), own["top_share_pct"], color=colors)
     ax2.set_yticks(range(len(own)))
     ax2.set_yticklabels(own["module"], fontsize=10)
@@ -410,9 +457,13 @@ def fig_contributor_module_network(edges: pd.DataFrame, ownership: pd.DataFrame,
     ax2.legend(loc="lower right", fontsize=8)
     # 在条末端标注 Top1 贡献者名 + 数值
     for i, (_, r) in enumerate(own.iterrows()):
-        ax2.text(r["top_share_pct"] + 1, i,
-                 f"{r['top_contributor']} {r['top_share_pct']:.0f}%",
-                 va="center", fontsize=8)
+        ax2.text(
+            r["top_share_pct"] + 1,
+            i,
+            f"{r['top_contributor']} {r['top_share_pct']:.0f}%",
+            va="center",
+            fontsize=8,
+        )
 
     fig.suptitle("Flask 核心模块的维护结构：贡献者归属网络", fontsize=14, y=1.01)
     plt.tight_layout()
@@ -470,8 +521,9 @@ def generate_all(data_dir: str | Path, out_dir: str | Path) -> list[str]:
     own_csv = data_dir / "module_ownership.csv"
     if cm_csv.exists() and own_csv.exists():
         print("[plot] 贡献者-模块归属网络 ...")
-        paths.append(fig_contributor_module_network(
-            pd.read_csv(cm_csv), pd.read_csv(own_csv), out_dir))
+        paths.append(
+            fig_contributor_module_network(pd.read_csv(cm_csv), pd.read_csv(own_csv), out_dir)
+        )
 
     print(f"[plot] 共生成 {len(paths)} 张图表 → {out_dir}/")
     return paths

@@ -38,8 +38,13 @@ BUG_PATTERN = re.compile("|".join(BUG_KEYWORDS), re.IGNORECASE)
 
 # 这些关键词出现时，明确不是 Bug 修复
 NON_BUG_KEYWORDS = [
-    "bump", "update", "upgrade", "version",
-    "chore", "merge", "revert",
+    "bump",
+    "update",
+    "upgrade",
+    "version",
+    "chore",
+    "merge",
+    "revert",
 ]
 
 
@@ -101,18 +106,20 @@ def clean(records: list[dict]) -> tuple[pd.DataFrame, pd.DataFrame]:
     # ---- 提交级 ----
     commit_rows = []
     for r in records:
-        commit_rows.append({
-            "commit_hash": r["commit_hash"],
-            "author_name": author_map.get(r["author_email"].lower(), r["author_name"]),
-            "author_email": r["author_email"].lower(),
-            "author_date": pd.to_datetime(r["author_date"], utc=True),
-            "subject": r["subject"],
-            "is_merge": r.get("is_merge", False),
-            "total_additions": r.get("total_additions", 0),
-            "total_deletions": r.get("total_deletions", 0),
-            "is_bug_fix": detect_bug_fix(r["subject"]),
-            "file_count": len(r.get("files", [])),
-        })
+        commit_rows.append(
+            {
+                "commit_hash": r["commit_hash"],
+                "author_name": author_map.get(r["author_email"].lower(), r["author_name"]),
+                "author_email": r["author_email"].lower(),
+                "author_date": pd.to_datetime(r["author_date"], utc=True),
+                "subject": r["subject"],
+                "is_merge": r.get("is_merge", False),
+                "total_additions": r.get("total_additions", 0),
+                "total_deletions": r.get("total_deletions", 0),
+                "is_bug_fix": detect_bug_fix(r["subject"]),
+                "file_count": len(r.get("files", [])),
+            }
+        )
     commits_df = pd.DataFrame(commit_rows)
     commits_df = commits_df.sort_values("author_date").reset_index(drop=True)
 
@@ -120,17 +127,19 @@ def clean(records: list[dict]) -> tuple[pd.DataFrame, pd.DataFrame]:
     file_rows = []
     for r in records:
         for fc in r.get("files", []):
-            file_rows.append({
-                "commit_hash": r["commit_hash"],
-                "author_name": author_map.get(r["author_email"].lower(), r["author_name"]),
-                "author_date": pd.to_datetime(r["author_date"], utc=True),
-                "subject": r["subject"],
-                "is_bug_fix": detect_bug_fix(r["subject"]),
-                "path": fc["path"],
-                "status": fc["status"],
-                "additions": fc.get("additions", 0),
-                "deletions": fc.get("deletions", 0),
-            })
+            file_rows.append(
+                {
+                    "commit_hash": r["commit_hash"],
+                    "author_name": author_map.get(r["author_email"].lower(), r["author_name"]),
+                    "author_date": pd.to_datetime(r["author_date"], utc=True),
+                    "subject": r["subject"],
+                    "is_bug_fix": detect_bug_fix(r["subject"]),
+                    "path": fc["path"],
+                    "status": fc["status"],
+                    "additions": fc.get("additions", 0),
+                    "deletions": fc.get("deletions", 0),
+                }
+            )
     file_changes_df = pd.DataFrame(file_rows)
     file_changes_df = file_changes_df.sort_values("author_date").reset_index(drop=True)
 
@@ -163,8 +172,10 @@ def main() -> None:
 
     print(f"[clean_data] 提交级: {len(commits_df)} 行")
     print(f"[clean_data] 文件级: {len(file_changes_df)} 行")
-    print(f"[clean_data] Bug 修复提交: {commits_df['is_bug_fix'].sum()} "
-          f"({commits_df['is_bug_fix'].mean()*100:.1f}%)")
+    print(
+        f"[clean_data] Bug 修复提交: {commits_df['is_bug_fix'].sum()} "
+        f"({commits_df['is_bug_fix'].mean() * 100:.1f}%)"
+    )
     print(f"[clean_data] 活跃贡献者: {commits_df['author_name'].nunique()}")
 
     save(commits_df, file_changes_df, out_dir)

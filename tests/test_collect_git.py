@@ -4,6 +4,7 @@ collect_git 解析鲁棒性测试。
 验证元数据 / numstat / name-status 三批的内存关联逻辑，
 重点覆盖「git 在 --pretty=format: 下第 2 条起补前导 \\n」导致 hash 匹配失败的回归点。
 """
+
 import src.collect_git as cg
 
 
@@ -14,8 +15,11 @@ def test_collect_commits_handles_leading_newline_in_meta(monkeypatch, tmp_path):
 
     # 元数据批：2 个 commit，第 2 个前带换行（模拟 git 2.48 的 --pretty=format: 行为）
     meta = (
-        F.join(["aaa111", "Alice", "a@x.com", "2020-01-01T00:00:00+00:00", "fix bug", ""]) + R
-        + "\n" + F.join(["bbb222", "Bob", "b@x.com", "2020-01-02T00:00:00+00:00", "fix thing", ""]) + R
+        F.join(["aaa111", "Alice", "a@x.com", "2020-01-01T00:00:00+00:00", "fix bug", ""])
+        + R
+        + "\n"
+        + F.join(["bbb222", "Bob", "b@x.com", "2020-01-02T00:00:00+00:00", "fix thing", ""])
+        + R
     )
     # numstat 批
     ns = (
@@ -24,8 +28,7 @@ def test_collect_commits_handles_leading_newline_in_meta(monkeypatch, tmp_path):
     )
     # name-status 批
     ns2 = (
-        f"COMMIT{F}aaa111{R}\nM\tsrc/flask/app.py\n\n"
-        f"COMMIT{F}bbb222{R}\nM\tsrc/flask/helpers.py\n"
+        f"COMMIT{F}aaa111{R}\nM\tsrc/flask/app.py\n\nCOMMIT{F}bbb222{R}\nM\tsrc/flask/helpers.py\n"
     )
 
     def fake_run(repo, args):

@@ -22,14 +22,14 @@ from typing import Optional
 
 
 # 用 ASCII 控制字符作为字段分隔符，不会出现在 commit message 中
-_F = "\x1f"   # Unit Separator
+_F = "\x1f"  # Unit Separator
 _R = "\x1e"  # Record Separator
 
 
 @dataclass
 class FileChange:
     path: str
-    status: str          # M=修改, A=新增, D=删除, R=重命名, C=复制
+    status: str  # M=修改, A=新增, D=删除, R=重命名, C=复制
     additions: int = 0
     deletions: int = 0
 
@@ -76,9 +76,7 @@ def run_git(repo_path: Path, args: list[str]) -> str:
         errors="replace",
     )
     if result.returncode != 0:
-        raise RuntimeError(
-            f"git {' '.join(args)} 失败: {result.stderr.strip()}"
-        )
+        raise RuntimeError(f"git {' '.join(args)} 失败: {result.stderr.strip()}")
     return result.stdout
 
 
@@ -134,9 +132,14 @@ def collect_commits(repo_path: str | Path, include_merges: bool = True) -> list[
         if "=>" in fpath:
             fpath = fpath.split("=>", 1)[1].strip()
         if current_hash in commits:
-            commits[current_hash].files.append(FileChange(
-                path=fpath, status="?", additions=additions, deletions=deletions,
-            ))
+            commits[current_hash].files.append(
+                FileChange(
+                    path=fpath,
+                    status="?",
+                    additions=additions,
+                    deletions=deletions,
+                )
+            )
 
     # ---- 3. name-status（每个文件的变更状态 M/A/D/R/C）----
     ns_fmt2 = f"COMMIT{_F}%H{_R}"
@@ -151,8 +154,8 @@ def collect_commits(repo_path: str | Path, include_merges: bool = True) -> list[
         parts = line.split("\t")
         if len(parts) < 2:
             continue
-        status = parts[0][0]    # M/A/D/R/C
-        fpath = parts[-1]       # R 状态下最后一个是新路径
+        status = parts[0][0]  # M/A/D/R/C
+        fpath = parts[-1]  # R 状态下最后一个是新路径
         if current_hash in commits:
             for fc in commits[current_hash].files:
                 if fc.path == fpath:
@@ -160,9 +163,12 @@ def collect_commits(repo_path: str | Path, include_merges: bool = True) -> list[
                     break
             else:
                 # numstat 里没记录但 name-status 有（罕见）
-                commits[current_hash].files.append(FileChange(
-                    path=fpath, status=status,
-                ))
+                commits[current_hash].files.append(
+                    FileChange(
+                        path=fpath,
+                        status=status,
+                    )
+                )
 
     return list(commits.values())
 
@@ -172,8 +178,11 @@ def collect_tags(repo_path: str | Path) -> list[dict]:
     repo_path = Path(repo_path).resolve()
     raw = run_git(
         repo_path,
-        ["tag", "--sort=creatordate",
-         "--format=%(refname:short)\t%(creatordate:iso8601)\t%(objectname)"],
+        [
+            "tag",
+            "--sort=creatordate",
+            "--format=%(refname:short)\t%(creatordate:iso8601)\t%(objectname)",
+        ],
     )
     tags = []
     for line in raw.splitlines():
@@ -220,10 +229,12 @@ def main() -> None:
     # 打印一条样例确认
     if commits:
         s = commits[-1].to_dict()
-        print(f"  样例: {s['commit_hash'][:8]} {s['author_name']} "
-              f"{s['subject'][:50]} files={len(s['files'])} "
-              f"+{s['total_additions']}/-{s['total_deletions']} "
-              f"merge={s['is_merge']}")
+        print(
+            f"  样例: {s['commit_hash'][:8]} {s['author_name']} "
+            f"{s['subject'][:50]} files={len(s['files'])} "
+            f"+{s['total_additions']}/-{s['total_deletions']} "
+            f"merge={s['is_merge']}"
+        )
 
     write_jsonl(commits, output_path)
     print(f"[collect_git] 已写入 {output_path}")

@@ -22,9 +22,9 @@ import pandas as pd
 from src.bug_analysis import normalize_module
 
 
-def analyze(data_dir: str | Path = "data",
-            top_authors: int = 10,
-            top_modules: int = 12) -> dict[str, pd.DataFrame]:
+def analyze(
+    data_dir: str | Path = "data", top_authors: int = 10, top_modules: int = 12
+) -> dict[str, pd.DataFrame]:
     """
     返回：
       edges          长表 (author_name, module, commits)
@@ -58,8 +58,11 @@ def analyze(data_dir: str | Path = "data",
 
     sub = cm[cm["author_name"].isin(top_a) & cm["module"].isin(top_m)]
     pivot = sub.pivot_table(
-        index="author_name", columns="module",
-        values="commit_hash", aggfunc="nunique", fill_value=0,
+        index="author_name",
+        columns="module",
+        values="commit_hash",
+        aggfunc="nunique",
+        fill_value=0,
     )
     # 行按总提交降序，列按模块总提交降序，保证热力图左上最密集
     pivot = pivot.reindex(index=top_a, columns=top_m).fillna(0).astype(int)
@@ -70,14 +73,16 @@ def analyze(data_dir: str | Path = "data",
     for m, tot in mod_total.sort_values(ascending=False).items():
         sub_e = edges[edges["module"] == m].sort_values("commits", ascending=False)
         top1 = sub_e.iloc[0]
-        own_rows.append({
-            "module": m,
-            "total_commits": int(tot),
-            "top_contributor": top1["author_name"],
-            "top_commits": int(top1["commits"]),
-            "top_share_pct": round(top1["commits"] / tot * 100, 1),
-            "n_contributors": int(sub_e["author_name"].nunique()),
-        })
+        own_rows.append(
+            {
+                "module": m,
+                "total_commits": int(tot),
+                "top_contributor": top1["author_name"],
+                "top_commits": int(top1["commits"]),
+                "top_share_pct": round(top1["commits"] / tot * 100, 1),
+                "n_contributors": int(sub_e["author_name"].nunique()),
+            }
+        )
     ownership = pd.DataFrame(own_rows)
 
     return {"edges": edges, "pivot": pivot.reset_index(), "ownership": ownership}
@@ -101,9 +106,11 @@ def main() -> None:
     own = result["ownership"]
     print(f"\n=== 核心模块归属集中度（Top1 贡献者占比，按总提交降序）===")
     for _, r in own.head(12).iterrows():
-        print(f"  {r['module']:20s} 总{r['total_commits']:4d}  "
-              f"Top1={r['top_contributor']:22s} {r['top_commits']:4d} "
-              f"({r['top_share_pct']}%)  [{r['n_contributors']}人参与]")
+        print(
+            f"  {r['module']:20s} 总{r['total_commits']:4d}  "
+            f"Top1={r['top_contributor']:22s} {r['top_commits']:4d} "
+            f"({r['top_share_pct']}%)  [{r['n_contributors']}人参与]"
+        )
     print(f"\n数据已保存: {data_dir}/contributor_module.csv, module_ownership.csv")
 
 
